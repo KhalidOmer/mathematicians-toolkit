@@ -2,6 +2,8 @@ import Logo from './Logo'
 import { useState } from 'react'
 import type { Profile, ProblemLevel, TeachingLevel } from '../types'
 import { newId, saveProfile } from '../store'
+import { NO_AI } from '../ai'
+import AIStep from './AIStep'
 
 const FIELDS = [
   'Algebra',
@@ -47,10 +49,11 @@ function blank(): Profile {
     problemLevel: 'mix',
     timezone: guessTz(),
     digestTime: '07:00',
+    ai: { ...NO_AI },
   }
 }
 
-const STEPS = ['About you', 'Your research', 'Your teaching', 'Your daily routine'] as const
+const STEPS = ['About you', 'Your research', 'Your teaching', 'Your daily routine', 'Your AI'] as const
 
 interface Props {
   initial?: Profile
@@ -59,7 +62,7 @@ interface Props {
 }
 
 export default function Onboarding({ initial, onDone, onCancel }: Props) {
-  const [p, setP] = useState<Profile>(initial ?? blank())
+  const [p, setP] = useState<Profile>(initial ? { ...initial, ai: initial.ai ?? { ...NO_AI } } : blank())
   const [step, setStep] = useState(0)
   const [interest, setInterest] = useState('')
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }))
@@ -243,6 +246,8 @@ export default function Onboarding({ initial, onDone, onCancel }: Props) {
               </div>
             </fieldset>
           )}
+
+          {step === 4 && <AIStep ai={p.ai ?? NO_AI} onChange={(ai) => set('ai', ai)} />}
 
           <div className="actions">
             {step > 0 ? (

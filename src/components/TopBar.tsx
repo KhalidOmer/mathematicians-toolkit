@@ -2,6 +2,7 @@ import Logo from './Logo'
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../types'
 import { switchProfile, useStore } from '../store'
+import { aiEnabled, providerInfo } from '../ai'
 
 interface Props {
   profile: Profile
@@ -73,6 +74,9 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
             <div className="menu-head">
               <strong>{[profile.title, profile.name].filter(Boolean).join(' ')}</strong>
               <small>{profile.institution || profile.field}</small>
+            </div>
+            <div className="menu-ai">
+              AI: {aiEnabled(profile.ai) ? providerInfo(profile.ai.provider)?.name : 'not connected'}
             </div>
             <button role="menuitem" onClick={() => (setOpen(false), onEditProfile())}>
               Edit profile

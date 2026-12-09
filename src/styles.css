@@ -145,3 +145,29 @@ input[type='range'] { accent-color: var(--navy); }
   .onboard-card { padding: 22px 18px; }
   .steps em { display: none; }
 }
+
+/* ---------- AI step ---------- */
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.option { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.option small { color: var(--muted); font-size: 0.82rem; }
+.option:hover { border-color: var(--blue); }
+.option.on { border: 2px solid var(--navy); padding: 13px; background: var(--sky); }
+.note, .howto { background: var(--sky); border-radius: 12px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.5; }
+.howto ol { margin: 6px 0 8px; padding-left: 20px; color: var(--muted); }
+.howto a { color: var(--blue); font-weight: 600; }
+.key-row { display: flex; gap: 8px; }
+.key-row input { flex: 1; min-width: 0; }
+.key-row .btn { padding: 0 14px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.status { margin: 0; font-size: 0.9rem; padding: 8px 12px; border-radius: 8px; }
+.status.ok { background: #e6f2e1; color: #2f5d23; }
+.status.err { background: #fbe9e4; color: #8a2d16; }
+.status.busy { background: var(--sky); color: var(--muted); }
+.hint.small { font-size: 0.8rem; }
+.advanced summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
+.menu-ai { padding: 6px 12px 10px; font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+@media (max-width: 720px) {
+  .options { grid-template-columns: 1fr; }
+  .key-row { flex-wrap: wrap; }
+  .key-row input { flex-basis: 100%; }
+}

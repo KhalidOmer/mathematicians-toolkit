@@ -16,7 +16,7 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
 ## What's built so far
 
 - **Base:** top bar (date, next event, problem of the day), navigation (side menu on laptop, bottom bar on phone).
-- **Profiles:** welcome questions (name, field, research interests, teaching level, daily routine) create a profile. Several people can have their own profile; switch from the avatar menu.
+- **Profiles:** welcome questions (name, field, research interests, teaching level, daily routine, AI) create a profile. Several people can have their own profile; switch from the avatar menu.
 - **Sections** (placeholders for now): My teaching, My research, Today's reading, Math news.
 
 ## How it's organised
@@ -30,3 +30,7 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
 | `src/styles.css` | Look and feel (brown + black on cream) |
 
 Stack: React + TypeScript + Vite. No server yet; everything is saved in your browser.
+
+## AI (optional, bring your own)
+
+Each person connects their own AI in the welcome questions or in Edit profile: a free Google Gemini key, or their own Claude or ChatGPT key. The key stays in that browser and is sent only to the chosen service (`src/ai.ts`). "Sign in with a paid ChatGPT/Claude plan" is shown as coming soon; those need the app to be approved by the provider. With no AI, everything still works.
