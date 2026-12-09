@@ -1,5 +1,7 @@
 import type { Profile, SectionId } from '../types'
 import { SECTIONS } from '../sections'
+import { useCourses } from '../store'
+import { courseStatus } from '../schedule'
 
 function greeting() {
   const h = new Date().getHours()
@@ -7,6 +9,7 @@ function greeting() {
 }
 
 export default function Home({ profile, onOpen }: { profile: Profile; onOpen: (s: SectionId) => void }) {
+  const running = useCourses(profile.id).filter((c) => courseStatus(c) !== 'finished')
   return (
     <>
       <section className="hero">
@@ -26,7 +29,11 @@ export default function Home({ profile, onOpen }: { profile: Profile; onOpen: (s
               <h2>{s.label}</h2>
             </div>
             <p>{s.blurb}</p>
-            <span className="soon">Being built</span>
+            {s.id === 'teaching' ? (
+              <span className="soon">{running.length ? running.map((c) => c.name).join(' · ') : 'Add your first course'}</span>
+            ) : (
+              <span className="soon">Being built</span>
+            )}
           </button>
         ))}
       </div>

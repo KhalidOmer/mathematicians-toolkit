@@ -1,9 +1,10 @@
 import type { Profile } from '../types'
 import { SECTIONS } from '../sections'
-import { useHashRoute } from '../useHashRoute'
+import { go, useHashRoute } from '../useHashRoute'
 import TopBar from './TopBar'
 import Home from './Home'
 import SectionPlaceholder from './SectionPlaceholder'
+import Teaching from './teaching/Teaching'
 
 interface Props {
   profile: Profile
@@ -12,7 +13,7 @@ interface Props {
 }
 
 export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
-  const [route, go] = useHashRoute()
+  const { section: route, sub } = useHashRoute()
   const section = SECTIONS.find((s) => s.id === route)
 
   return (
@@ -30,7 +31,15 @@ export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
           </button>
         ))}
       </nav>
-      <main className="main">{section ? <SectionPlaceholder section={section} /> : <Home profile={profile} onOpen={go} />}</main>
+      <main className="main">
+        {route === 'teaching' ? (
+          <Teaching profile={profile} courseId={sub} />
+        ) : section ? (
+          <SectionPlaceholder section={section} />
+        ) : (
+          <Home profile={profile} onOpen={(s) => go(s)} />
+        )}
+      </main>
     </div>
   )
 }

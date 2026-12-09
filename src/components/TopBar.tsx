@@ -1,7 +1,9 @@
 import Logo from './Logo'
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../types'
-import { switchProfile, useStore } from '../store'
+import { switchProfile, useCourses, useStore } from '../store'
+import { fmtWhen, nextClass } from '../schedule'
+import { go } from '../useHashRoute'
 import { aiEnabled, providerInfo } from '../ai'
 
 interface Props {
@@ -31,6 +33,7 @@ function formatDate(d: Date, tz: string) {
 export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }: Props) {
   const now = useNow()
   const { profiles } = useStore()
+  const next = nextClass(useCourses(profile.id), now)
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -55,10 +58,19 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
           <span className="pill-label">Today</span>
           <span>{formatDate(now, profile.timezone)}</span>
         </div>
-        <div className="pill" title="Connects to Google Calendar in a later step">
-          <span className="pill-label">Next event</span>
-          <span className="muted">Calendar not connected</span>
-        </div>
+        {next ? (
+          <button className="pill pill-btn" onClick={() => go('teaching', next.course.id)} title={next.course.name}>
+            <span className="pill-label">Next class</span>
+            <span>
+              {fmtWhen(next.when, now)} · {next.label}
+            </span>
+          </button>
+        ) : (
+          <div className="pill" title="Add courses in My teaching; Google Calendar comes later">
+            <span className="pill-label">Next event</span>
+            <span className="muted">Nothing scheduled</span>
+          </div>
+        )}
         <div className="pill" title="Arrives with the Teaching section">
           <span className="pill-label">Problem of the day</span>
           <span className="muted">Coming soon</span>

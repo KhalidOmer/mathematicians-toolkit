@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Profile } from './types'
+import type { Course, Profile } from './types'
 
 // Storage layer. Today it keeps everything in the browser (localStorage) so the
 // app runs locally with no server. All reads/writes go through this file, so it
@@ -10,16 +10,17 @@ const KEY = 'mt.v1'
 interface State {
   profiles: Profile[]
   activeProfileId: string | null
+  courses: Course[]
 }
 
-const empty: State = { profiles: [], activeProfileId: null }
+const empty: State = { profiles: [], activeProfileId: null, courses: [] }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty
     const parsed = JSON.parse(raw) as State
-    return { profiles: parsed.profiles ?? [], activeProfileId: parsed.activeProfileId ?? null }
+    return { profiles: parsed.profiles ?? [], activeProfileId: parsed.activeProfileId ?? null, courses: parsed.courses ?? [] }
   } catch {
     return empty
   }
@@ -65,6 +66,7 @@ export function saveProfile(p: Profile) {
   const exists = state.profiles.some((x) => x.id === p.id)
   const saved = { ...p, updatedAt: now }
   commit({
+    ...state,
     profiles: exists ? state.profiles.map((x) => (x.id === p.id ? saved : x)) : [...state.profiles, saved],
     activeProfileId: p.id,
   })
@@ -76,5 +78,27 @@ export function switchProfile(id: string | null) {
 
 export function deleteProfile(id: string) {
   const profiles = state.profiles.filter((p) => p.id !== id)
-  commit({ profiles, activeProfileId: profiles[0]?.id ?? null })
+  commit({ profiles, activeProfileId: profiles[0]?.id ?? null, courses: state.courses.filter((c) => c.profileId !== id) })
+}
+
+// ---------- Courses ----------
+
+export function useCourses(profileId: string): Course[] {
+  const s = useStore()
+  return s.courses.filter((c) => c.profileId === profileId)
+}
+
+export function saveCourse(c: Course) {
+  const saved = { ...c, updatedAt: new Date().toISOString() }
+  const exists = state.courses.some((x) => x.id === c.id)
+  commit({ ...state, courses: exists ? state.courses.map((x) => (x.id === c.id ? saved : x)) : [...state.courses, saved] })
+}
+
+export function deleteCourse(id: string) {
+  commit({ ...state, courses: state.courses.filter((c) => c.id !== id) })
+}
+
+/** Is a stored file still used by any course? */
+export function fileInUse(fileId: string): boolean {
+  return state.courses.some((c) => c.materials.some((m) => m.fileId === fileId))
 }
