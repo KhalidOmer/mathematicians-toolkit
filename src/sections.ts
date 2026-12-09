@@ -16,8 +16,7 @@ export const SECTIONS: SectionInfo[] = [
     icon: '∫',
     blurb: 'Your courses, schedule and classroom tools.',
     comingSoon: [
-      'Problem of the day',
-      'Classroom tools: LaTeX, graphing, worksheet generator',
+      'Worksheet generator',
       'Course file (opens your CRC and course file app)',
     ],
   },

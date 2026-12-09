@@ -4,6 +4,7 @@ import type { Profile } from '../types'
 import { switchProfile, useCourses, useStore } from '../store'
 import { fmtWhen, nextClass } from '../schedule'
 import { go } from '../useHashRoute'
+import { useProblemOfDay } from '../potd'
 import { aiEnabled, providerInfo } from '../ai'
 
 interface Props {
@@ -34,6 +35,7 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
   const now = useNow()
   const { profiles } = useStore()
   const next = nextClass(useCourses(profile.id), now)
+  const potd = useProblemOfDay(profile)
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -71,10 +73,10 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
             <span className="muted">Nothing scheduled</span>
           </div>
         )}
-        <div className="pill" title="Arrives with the Teaching section">
+        <button className="pill pill-btn" onClick={() => go('teaching')} title="Open problem of the day">
           <span className="pill-label">Problem of the day</span>
-          <span className="muted">Coming soon</span>
-        </div>
+          <span>{potd.topic || 'Open'}</span>
+        </button>
       </div>
 
       <div className="profile-menu" ref={menuRef}>

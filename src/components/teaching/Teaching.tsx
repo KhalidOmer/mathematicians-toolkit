@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import type { Course, Profile } from '../../types'
 import { saveCourse, useCourses } from '../../store'
 import { go } from '../../useHashRoute'
 import { DAYS, courseStatus, fmtDate, progress } from '../../schedule'
 import CourseWizard, { blankCourse } from './CourseWizard'
 import CoursePage from './CoursePage'
+import ProblemOfDay from './ProblemOfDay'
+import LatexTool from './LatexTool'
+const GraphTool = lazy(() => import('./GraphTool')) // mathjs is large; load on demand
 
 export const meetingSummary = (c: Course) =>
   c.meetings.length === 0
@@ -56,6 +59,13 @@ export default function Teaching({ profile, courseId }: { profile: Profile; cour
   const courses = useCourses(profile.id)
   const [adding, setAdding] = useState(false)
 
+  if (courseId === 'latex') return <LatexTool />
+  if (courseId === 'graph')
+    return (
+      <Suspense fallback={<p className="muted">Loading plotter…</p>}>
+        <GraphTool />
+      </Suspense>
+    )
   if (courseId) {
     const course = courses.find((c) => c.id === courseId.split('/')[0])
     if (course) return <CoursePage course={course} profile={profile} />
@@ -91,6 +101,34 @@ export default function Teaching({ profile, courseId }: { profile: Profile; cour
         <button className="btn primary" onClick={() => setAdding(true)}>
           + Add course
         </button>
+      </div>
+
+      <div className="teach-top">
+        <ProblemOfDay profile={profile} />
+        <div className="tools">
+          <h3 className="group-title">Classroom tools</h3>
+          <button className="tool" onClick={() => go('teaching', 'latex')}>
+            <span className="card-icon">√</span>
+            <span>
+              <strong>LaTeX previewer</strong>
+              <small>Type math, see it rendered</small>
+            </span>
+          </button>
+          <button className="tool" onClick={() => go('teaching', 'graph')}>
+            <span className="card-icon">∿</span>
+            <span>
+              <strong>Graph plotter</strong>
+              <small>Plot functions, download for slides</small>
+            </span>
+          </button>
+          <div className="tool disabled">
+            <span className="card-icon">≡</span>
+            <span>
+              <strong>Worksheet generator</strong>
+              <small>Coming next</small>
+            </span>
+          </div>
+        </div>
       </div>
 
       {courses.length === 0 ? (
