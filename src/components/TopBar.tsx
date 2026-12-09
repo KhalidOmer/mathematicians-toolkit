@@ -1,3 +1,4 @@
+import Logo from './Logo'
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../types'
 import { switchProfile, useStore } from '../store'
@@ -44,7 +45,7 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
   return (
     <header className="topbar">
       <button className="brand" onClick={onHome} aria-label="Home">
-        <span className="logo">∑</span>
+        <Logo />
         <span className="brand-text">Mathematician's Toolkit</span>
       </button>
 

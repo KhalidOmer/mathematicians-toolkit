@@ -1,3 +1,4 @@
+import Logo from './Logo'
 import { useState } from 'react'
 import type { Profile, ProblemLevel, TeachingLevel } from '../types'
 import { newId, saveProfile } from '../store'
@@ -85,7 +86,7 @@ export default function Onboarding({ initial, onDone, onCancel }: Props) {
     <div className="onboard">
       <div className="onboard-card">
         <div className="brand brand-lg">
-          <span className="logo">∑</span> Mathematician's Toolkit
+          <Logo size={42} dark /> Mathematician's Toolkit
         </div>
         <p className="muted">
           {initial ? 'Edit your profile.' : 'Welcome! A few quick questions to set up your dashboard.'}

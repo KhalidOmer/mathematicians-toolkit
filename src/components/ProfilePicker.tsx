@@ -1,3 +1,4 @@
+import Logo from './Logo'
 import { switchProfile, useStore } from '../store'
 
 export default function ProfilePicker({ onNew }: { onNew: () => void }) {
@@ -6,7 +7,7 @@ export default function ProfilePicker({ onNew }: { onNew: () => void }) {
     <div className="onboard">
       <div className="onboard-card">
         <div className="brand brand-lg">
-          <span className="logo">∑</span> Mathematician's Toolkit
+          <Logo size={42} dark /> Mathematician's Toolkit
         </div>
         <p className="muted">Who's using the toolkit?</p>
         <div className="profile-list">
