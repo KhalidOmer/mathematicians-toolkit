@@ -7,6 +7,7 @@ import CourseWizard, { blankCourse } from './CourseWizard'
 import CoursePage from './CoursePage'
 import ProblemOfDay from './ProblemOfDay'
 import LatexTool from './LatexTool'
+import WorksheetTool from './WorksheetTool'
 const GraphTool = lazy(() => import('./GraphTool')) // mathjs is large; load on demand
 
 export const meetingSummary = (c: Course) =>
@@ -60,6 +61,7 @@ export default function Teaching({ profile, courseId }: { profile: Profile; cour
   const [adding, setAdding] = useState(false)
 
   if (courseId === 'latex') return <LatexTool />
+  if (courseId === 'worksheet') return <WorksheetTool profile={profile} />
   if (courseId === 'graph')
     return (
       <Suspense fallback={<p className="muted">Loading plotter…</p>}>
@@ -121,13 +123,13 @@ export default function Teaching({ profile, courseId }: { profile: Profile; cour
               <small>Plot functions, download for slides</small>
             </span>
           </button>
-          <div className="tool disabled">
+          <button className="tool" onClick={() => go('teaching', 'worksheet')}>
             <span className="card-icon">≡</span>
             <span>
               <strong>Worksheet generator</strong>
-              <small>Coming next</small>
+              <small>Practice sheets with answer keys</small>
             </span>
-          </div>
+          </button>
         </div>
       </div>
 

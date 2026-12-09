@@ -180,8 +180,8 @@ function inline(s: string): string {
 
 function inlineText(s: string): string {
   return s
-    .replace(/\\(textbf|textit|emph|underline|text)\{([^{}]*)\}/g, '$2')
     .replace(/\\(noindent|hfill|centering|maketitle|newpage|clearpage|bigskip|medskip|smallskip|par|large|Large|LARGE|small|footnotesize)\b\s*/g, ' ')
+    .replace(/\\(textbf|textit|emph|underline|text)\{([^{}]*)\}/g, '$2')
     .replace(/\\(vspace|hspace)\*?\{[^}]*\}/g, ' ')
     .replace(/\\rule\{[^}]*\}\{[^}]*\}/g, '________')
     .replace(/\\numpoints\\?/g, '')
