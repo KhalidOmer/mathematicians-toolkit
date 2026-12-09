@@ -347,3 +347,30 @@ textarea.code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace
   .doc-name { width: 100%; }
   .doc-bar select { flex: 1; }
 }
+
+/* ---------- worksheet generator ---------- */
+.ws-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ws-form { gap: 14px; }
+.skill-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.ws-paper { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 36px 40px; min-height: 500px; box-shadow: var(--shadow); line-height: 1.6; }
+.ws-head { display: flex; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px; }
+.ws-name { margin-bottom: 18px; display: flex; gap: 6px; align-items: baseline; }
+.ws-name .line { display: inline-block; border-bottom: 1px solid var(--ink); width: 220px; margin-right: 18px; }
+.ws-name .line.short { width: 110px; }
+.ws-list { padding-left: 22px; }
+.ws-list li { margin-bottom: 44px; }
+.ws-key { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 12px; }
+.ws-key h3 { font-size: 1rem; margin-bottom: 6px; }
+.ws-key ol { padding-left: 22px; font-size: 0.92rem; }
+@media (max-width: 900px) {
+  .ws-layout { grid-template-columns: minmax(0, 1fr); }
+  .ws-paper { padding: 20px; }
+}
+@media print {
+  body, .shell { background: #fff !important; }
+  .no-print, .toolbar { display: none !important; }
+  .ws-layout { display: block; }
+  .ws-paper { border: 0; box-shadow: none; padding: 0; }
+  .ws-key { page-break-before: always; border: 0; }
+  .main { padding: 0; }
+}
