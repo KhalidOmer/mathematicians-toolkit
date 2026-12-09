@@ -328,3 +328,22 @@ textarea.code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace
   .split { display: block; }
   .preview { border: 0; }
 }
+
+/* ---------- LaTeX documents ---------- */
+.seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+.seg button.on { background: var(--navy); color: #fff; }
+.toolbar { align-items: center; }
+.doc-bar select, .doc-bar input { min-height: 38px; }
+.doc-name { width: 200px; }
+.doc-preview h2, .doc-preview h3, .doc-preview h4 { margin: 14px 0 8px; }
+.doc-preview h2 { text-align: center; }
+.doc-preview p { white-space: pre-line; }
+.doc-preview ol, .doc-preview ul { padding-left: 22px; }
+.doc-preview li { margin-bottom: 8px; }
+.thm { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--sky); border-radius: 0 8px 8px 0; }
+.preview-note { font-size: 0.75rem; color: var(--muted); background: var(--sky); padding: 4px 8px; border-radius: 6px; margin-bottom: 10px; display: inline-block; }
+@media (max-width: 720px) {
+  .doc-name { width: 100%; }
+  .doc-bar select { flex: 1; }
+}
