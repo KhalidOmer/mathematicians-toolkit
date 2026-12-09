@@ -283,3 +283,48 @@ label.check input { width: 18px; height: 18px; min-height: 0; accent-color: var(
   .meeting-day { width: 100%; padding: 0; }
   .modal { padding: 18px; }
 }
+
+/* ---------- problem of the day & tools ---------- */
+.math-display { display: block; margin: 8px 0; overflow-x: auto; overflow-y: hidden; }
+.teach-top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 26px; }
+.potd { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.potd-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.potd-head h3 { font-size: 1.05rem; margin-right: 4px; }
+.potd-statement { font-size: 1.05rem; line-height: 1.6; }
+.potd-hint, .potd-answer { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--sky); }
+.potd-answer { background: #efe6d6; }
+.potd-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.spacer { flex: 1; }
+.tools { display: flex; flex-direction: column; gap: 8px; }
+.tools .group-title { margin-bottom: 2px; }
+.tool { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.tool:hover { border-color: var(--blue); }
+.tool > span:last-child { display: flex; flex-direction: column; }
+.tool small { color: var(--muted); }
+.tool.disabled { opacity: 0.55; cursor: default; }
+.tool.disabled:hover { border-color: var(--line); }
+.snippets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+textarea.code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9rem; min-height: 380px; margin: 0; background: #fff; }
+.preview { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; min-height: 380px; line-height: 1.6; overflow-x: auto; }
+.preview p { margin: 0 0 12px; white-space: pre-wrap; }
+.graph-layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+.graph-fns { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.fn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fn-row input:not([type='checkbox']) { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.fn-row input[type='checkbox'] { width: 18px; height: 18px; }
+.fn-label { font-weight: 700; font-style: italic; }
+.fn-err { flex-basis: 100%; color: #8a2d16; }
+.graph-fns .row label { flex: 1; min-width: 0; }
+.graph-fns .row input { width: 100%; }
+.graph { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+@media (max-width: 900px) {
+  .teach-top, .split, .graph-layout { grid-template-columns: 1fr; }
+  textarea.code, .preview { min-height: 220px; }
+}
+@media print {
+  .topbar, .nav, .back, .page-head, .snippets, textarea.code, .hint { display: none !important; }
+  .shell { display: block; }
+  .split { display: block; }
+  .preview { border: 0; }
+}

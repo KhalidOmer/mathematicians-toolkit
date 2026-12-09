@@ -22,6 +22,8 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
   - Lessons, Schedule (class times, exams, days off), Homework, Materials (syllabus, textbook, files or links)
   - **Add syllabus:** reads a PDF or pasted text and builds the lessons, exams and homework. It uses your AI if one is connected, or a simple "Week N: …" reader otherwise.
   - Copy to next semester, Course file (CRC) button (placeholder)
+  - **Problem of the day** (built-in bank, or fresh from your AI at your level or your students' current topic), also in the top bar
+  - **Classroom tools:** LaTeX previewer (print/save PDF) and graph plotter (download SVG)
 - **Other sections** (placeholders for now): My research, Today's reading, Math news.
 
 ## How it's organised
