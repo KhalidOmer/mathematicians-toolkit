@@ -110,8 +110,8 @@ export default function Teaching({ profile, courseId }: { profile: Profile; cour
           <button className="tool" onClick={() => go('teaching', 'latex')}>
             <span className="card-icon">√</span>
             <span>
-              <strong>LaTeX previewer</strong>
-              <small>Type math, see it rendered</small>
+              <strong>LaTeX writer</strong>
+              <small>Documents, templates, compile to PDF</small>
             </span>
           </button>
           <button className="tool" onClick={() => go('teaching', 'graph')}>
