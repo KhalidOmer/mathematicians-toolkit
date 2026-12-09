@@ -27,6 +27,6 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
 | `src/store.ts` | Storage. Saves in the browser for now; the one file to swap for a server later |
 | `src/sections.ts` | The four sections and what's planned for each |
 | `src/components/` | Screens: Onboarding, TopBar, Shell (layout), Home, placeholders |
-| `src/styles.css` | Look and feel (light blue + dark blue) |
+| `src/styles.css` | Look and feel (brown + black on cream) |
 
 Stack: React + TypeScript + Vite. No server yet; everything is saved in your browser.
