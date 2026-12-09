@@ -17,7 +17,12 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
 
 - **Base:** top bar (date, next event, problem of the day), navigation (side menu on laptop, bottom bar on phone).
 - **Profiles:** welcome questions (name, field, research interests, teaching level, daily routine, AI) create a profile. Several people can have their own profile; switch from the avatar menu.
-- **Sections** (placeholders for now): My teaching, My research, Today's reading, Math news.
+- **My teaching:** add any number of courses with a guided setup (name, level, dates, class times). Each course has its own page:
+  - Overview ("where am I", next class, homework due, exams)
+  - Lessons, Schedule (class times, exams, days off), Homework, Materials (syllabus, textbook, files or links)
+  - **Add syllabus:** reads a PDF or pasted text and builds the lessons, exams and homework. It uses your AI if one is connected, or a simple "Week N: …" reader otherwise.
+  - Copy to next semester, Course file (CRC) button (placeholder)
+- **Other sections** (placeholders for now): My research, Today's reading, Math news.
 
 ## How it's organised
 
@@ -25,6 +30,9 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
 | --- | --- |
 | `src/types.ts` | Data model (Profile, …) |
 | `src/store.ts` | Storage. Saves in the browser for now; the one file to swap for a server later |
+| `src/schedule.ts` | Class dates, next class, progress ("where am I") |
+| `src/syllabus.ts` | Syllabus reader (PDF text + AI or simple reader) |
+| `src/files.ts` | Stores uploaded files on the device (IndexedDB) |
 | `src/sections.ts` | The four sections and what's planned for each |
 | `src/components/` | Screens: Onboarding, TopBar, Shell (layout), Home, placeholders |
 | `src/styles.css` | Look and feel (brown + black on cream) |
