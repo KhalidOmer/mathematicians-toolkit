@@ -103,3 +103,50 @@ export interface Course {
   events: CourseEvent[]
   materials: Material[]
 }
+
+// ---------- Research ----------
+
+export interface Paper {
+  id: string // OpenAlex id, e.g. "W4391234567"
+  title: string
+  authors: string[]
+  date: string // publication date
+  venue: string // journal name or "arXiv"
+  url: string // best link: open-access PDF/landing page or DOI
+  doi: string
+  openAccess: boolean
+  abstract: string
+}
+
+export type PaperStatus = 'saved' | 'to-read' | 'read'
+export interface SavedPaper extends Paper {
+  profileId: string
+  status: PaperStatus
+  savedAt: string
+  note: string
+  summary: string // AI summary, if made
+}
+
+export interface Idea {
+  id: string
+  profileId: string
+  title: string
+  body: string // text with $…$ math
+  tags: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+export type DeadlineKind = 'conference' | 'submission' | 'grant' | 'review' | 'other'
+export interface Deadline {
+  id: string
+  profileId: string
+  title: string
+  kind: DeadlineKind
+  date: string // the deadline, or a conference's first day
+  endDate: string | null // conference last day
+  location: string
+  url: string
+  notes: string
+  done: boolean
+}

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Course, Profile } from './types'
+import type { Course, Deadline, Idea, Profile, SavedPaper } from './types'
 
 // Storage layer. Today it keeps everything in the browser (localStorage) so the
 // app runs locally with no server. All reads/writes go through this file, so it
@@ -11,16 +11,19 @@ interface State {
   profiles: Profile[]
   activeProfileId: string | null
   courses: Course[]
+  papers: SavedPaper[]
+  ideas: Idea[]
+  deadlines: Deadline[]
 }
 
-const empty: State = { profiles: [], activeProfileId: null, courses: [] }
+const empty: State = { profiles: [], activeProfileId: null, courses: [], papers: [], ideas: [], deadlines: [] }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty
     const parsed = JSON.parse(raw) as State
-    return { profiles: parsed.profiles ?? [], activeProfileId: parsed.activeProfileId ?? null, courses: parsed.courses ?? [] }
+    return { ...empty, ...parsed, profiles: parsed.profiles ?? [], courses: parsed.courses ?? [], papers: parsed.papers ?? [], ideas: parsed.ideas ?? [], deadlines: parsed.deadlines ?? [] }
   } catch {
     return empty
   }
@@ -78,7 +81,15 @@ export function switchProfile(id: string | null) {
 
 export function deleteProfile(id: string) {
   const profiles = state.profiles.filter((p) => p.id !== id)
-  commit({ profiles, activeProfileId: profiles[0]?.id ?? null, courses: state.courses.filter((c) => c.profileId !== id) })
+  const keep = <T extends { profileId: string }>(xs: T[]) => xs.filter((x) => x.profileId !== id)
+  commit({
+    profiles,
+    activeProfileId: profiles[0]?.id ?? null,
+    courses: keep(state.courses),
+    papers: keep(state.papers),
+    ideas: keep(state.ideas),
+    deadlines: keep(state.deadlines),
+  })
 }
 
 // ---------- Courses ----------
@@ -101,4 +112,27 @@ export function deleteCourse(id: string) {
 /** Is a stored file still used by any course? */
 export function fileInUse(fileId: string): boolean {
   return state.courses.some((c) => c.materials.some((m) => m.fileId === fileId))
+}
+
+// ---------- Research: saved papers, ideas, deadlines ----------
+
+type ListKey = 'papers' | 'ideas' | 'deadlines'
+type Item<K extends ListKey> = State[K][number]
+
+export function useList<K extends ListKey>(key: K, profileId: string): Item<K>[] {
+  const s = useStore()
+  return (s[key] as Item<K>[]).filter((x) => x.profileId === profileId)
+}
+
+export function upsert<K extends ListKey>(key: K, item: Item<K>) {
+  const list = state[key] as Item<K>[]
+  const exists = list.some((x) => x.id === item.id && x.profileId === item.profileId)
+  commit({
+    ...state,
+    [key]: exists ? list.map((x) => (x.id === item.id && x.profileId === item.profileId ? item : x)) : [item, ...list],
+  })
+}
+
+export function removeItem(key: ListKey, id: string, profileId: string) {
+  commit({ ...state, [key]: (state[key] as Item<ListKey>[]).filter((x) => !(x.id === id && x.profileId === profileId)) })
 }
