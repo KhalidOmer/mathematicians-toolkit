@@ -41,7 +41,7 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
   - *Reading list*: add papers, book chapters, blog posts, videos; add research "to read" papers.
   - *Notes*: all reading notes, searchable; export to PDF (print), .tex or Overleaf.
   - *This week*: minutes per day vs target, streak, what you read, notes, and an optional AI summary of the week.
-- **Other sections** (placeholders for now): Math news.
+- **Math news:** up to 10 stories a day: the latest mathematics stories from Quanta Magazine (RSS via rss2json.com) and the most-discussed math stories on Hacker News this week (with discussion links). Mark read, hide read, "Read later" adds to the reading list. Side card: "On this day in math" (mathematicians born/died and events, from Wikipedia).
 
 ## How it's organised
 

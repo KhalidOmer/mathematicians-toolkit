@@ -7,6 +7,7 @@ import SectionPlaceholder from './SectionPlaceholder'
 import Teaching from './teaching/Teaching'
 import Research from './research/Research'
 import Reading from './reading/Reading'
+import News from './news/News'
 
 interface Props {
   profile: Profile
@@ -40,6 +41,8 @@ export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
           <Research profile={profile} sub={sub} />
         ) : route === 'reading' ? (
           <Reading profile={profile} sub={sub} />
+        ) : route === 'news' ? (
+          <News profile={profile} />
         ) : section ? (
           <SectionPlaceholder section={section} />
         ) : (
