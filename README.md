@@ -29,6 +29,11 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
   - *New papers*: recent papers in your research interests, via OpenAlex (covers arXiv and journals; no key needed). Search the last year, filter to arXiv preprints. Paywalled papers show title, authors and a link. Optional AI summary.
   - *Saved papers*: save or mark "to read", then track as read.
   - *Ideas notebook*: notes with LaTeX math, tags, search, export to .tex or Overleaf.
+  - *Following*: follow authors (name or ORCID) and see their new papers.
+  - *My papers & citations*: link your OpenAlex/ORCID profile; see your papers, h-index, and new citations from the last year (with "new" badges).
+  - *Submissions*: track each paper from drafting to published, with journal, status history and time with the journal.
+  - *BibTeX*: copy an entry from any paper, or export saved papers / your papers as a .bib file. Ideas can link to saved papers (listed in the .tex export).
+  - *Graph explorer*: zero-divisor, unit, unitary Cayley and total graphs of ℤₙ, ℤₘ×ℤₙ, ℤₙ[i]; power, enhanced power, commuting and non-commuting graphs of cyclic, product, dihedral, symmetric, alternating and quaternion groups. Draws the graph, computes invariants (diameter, girth, clique and independence numbers, bipartite…), exports TikZ or opens in Overleaf, saves to the ideas notebook.
   - *Deadlines & conferences*: submissions, conferences, grants, reviews with countdowns. With AI on, suggests conferences (always verify dates).
 - **Other sections** (placeholders for now): Today's reading, Math news.
 
