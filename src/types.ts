@@ -24,6 +24,14 @@ export interface Profile {
   digestTime: string // "07:00"
   // AI (optional; older profiles may not have it)
   ai?: AISettings
+  // Connections set up in Settings (all optional)
+  links?: Links
+}
+
+export interface Links {
+  crcUrl?: string // CRC app address; may contain {code} {name} {term} {id}
+  ntfyTopic?: string // phone digest topic on ntfy.sh
+  googleClientId?: string // OAuth client id for live Google Calendar
 }
 
 export type AIProvider = 'none' | 'gemini' | 'claude' | 'openai'
@@ -36,7 +44,7 @@ export interface AISettings {
   model: string // empty = provider default
 }
 
-export type SectionId = 'home' | 'teaching' | 'research' | 'reading' | 'news'
+export type SectionId = 'home' | 'teaching' | 'research' | 'reading' | 'news' | 'settings'
 
 // ---------- Teaching ----------
 

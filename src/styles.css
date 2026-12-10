@@ -540,3 +540,16 @@ textarea.code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace
 @media (max-width: 720px) {
   .news-img { width: 76px; height: 60px; }
 }
+
+/* ---------- Settings ---------- */
+.settings { display: flex; flex-direction: column; gap: 16px; }
+.settings .panel-card h3 { margin: 0; }
+.howto { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.howto li { line-height: 1.5; }
+.copy-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.copy-field .muted { min-width: 150px; }
+.copy-field code { background: var(--sky); padding: 4px 8px; border-radius: 6px; overflow-wrap: anywhere; font-size: 0.85rem; }
+.gcal summary { cursor: pointer; margin: 6px 0; }
+.gcal { border-top: 1px solid var(--line); padding-top: 8px; }
+.file-btn { cursor: pointer; }
+.head-actions { flex-wrap: wrap; }

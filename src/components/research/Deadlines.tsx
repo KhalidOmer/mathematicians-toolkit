@@ -3,6 +3,7 @@ import type { Deadline, DeadlineKind, Profile } from '../../types'
 import { newId, removeItem, upsert, useList } from '../../store'
 import { aiEnabled, askAI } from '../../ai'
 import { daysBetween, fmtDate, today } from '../../schedule'
+import { buildICS, downloadICS, googleAddLink } from '../../calendar'
 
 export const KINDS: [DeadlineKind, string][] = [
   ['conference', 'Conference'],
@@ -106,6 +107,18 @@ Only include events you are confident exist; leave url empty if unsure.`,
             ✓
           </button>
         )}
+        {!d.done && d.date >= today() && (
+          <a
+            className="icon-btn"
+            href={googleAddLink(`${KINDS.find((k) => k[0] === d.kind)?.[1] ?? ''}: ${d.title}`, d.date, d.kind === 'conference' ? d.endDate : null, [d.notes, d.url].filter(Boolean).join('\n'), d.location)}
+            target="_blank"
+            rel="noreferrer"
+            title="Add to Google Calendar"
+            aria-label="Add to Google Calendar"
+          >
+            📅
+          </a>
+        )}
         <button className="icon-btn" onClick={() => setDraft(d)} aria-label="Edit">
           ✎
         </button>
@@ -122,6 +135,11 @@ Only include events you are confident exist; leave url empty if unsure.`,
         <button className="btn primary" onClick={() => setDraft(blank(profile.id))}>
           + Add deadline or conference
         </button>
+        {items.some((d) => !d.done) && (
+          <button className="btn ghost" onClick={() => downloadICS(buildICS([], items), 'research deadlines')} title="For Google Calendar: Settings → Import">
+            Export to calendar (.ics)
+          </button>
+        )}
         {aiEnabled(profile.ai) && (
           <button className="btn ghost" disabled={busy} onClick={suggest}>
             {busy ? 'Looking…' : 'Suggest conferences (AI)'}

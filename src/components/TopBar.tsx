@@ -6,6 +6,7 @@ import { fmtWhen, nextClass } from '../schedule'
 import { go } from '../useHashRoute'
 import { useProblemOfDay } from '../potd'
 import { aiEnabled, providerInfo } from '../ai'
+import { cachedGoogleEvents, eventDate, fetchGoogleEvents, googleToken } from '../calendar'
 
 interface Props {
   profile: Profile
@@ -35,6 +36,13 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
   const now = useNow()
   const { profiles } = useStore()
   const next = nextClass(useCourses(profile.id), now)
+  const [gEvents, setGEvents] = useState(cachedGoogleEvents)
+  useEffect(() => {
+    if (googleToken()) fetchGoogleEvents().then(setGEvents).catch(() => {})
+  }, [])
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const g = gEvents.find((e) => (e.allDay ? eventDate(e) >= startOfToday : eventDate(e) > now))
+  const gFirst = g && (!next || eventDate(g) < next.when)
   const potd = useProblemOfDay(profile)
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -60,7 +68,14 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
           <span className="pill-label">Today</span>
           <span>{formatDate(now, profile.timezone)}</span>
         </div>
-        {next ? (
+        {gFirst && g ? (
+          <a className="pill pill-btn" href={g.link} target="_blank" rel="noreferrer" title={g.location || g.title}>
+            <span className="pill-label">Next event</span>
+            <span>
+              {g.allDay ? (eventDate(g) <= startOfToday ? 'Today' : fmtWhen(eventDate(g), now).replace(/ \d.*$/, '')) : fmtWhen(eventDate(g), now)} · {g.title}
+            </span>
+          </a>
+        ) : next ? (
           <button className="pill pill-btn" onClick={() => go('teaching', next.course.id)} title={next.course.name}>
             <span className="pill-label">Next class</span>
             <span>
@@ -68,7 +83,7 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
             </span>
           </button>
         ) : (
-          <div className="pill" title="Add courses in My teaching; Google Calendar comes later">
+          <div className="pill" title="Add courses in My teaching, or connect Google Calendar in Settings">
             <span className="pill-label">Next event</span>
             <span className="muted">Nothing scheduled</span>
           </div>
@@ -94,6 +109,9 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
             </div>
             <button role="menuitem" onClick={() => (setOpen(false), onEditProfile())}>
               Edit profile
+            </button>
+            <button role="menuitem" onClick={() => (setOpen(false), go('settings'))}>
+              Settings &amp; connections
             </button>
             {profiles
               .filter((p) => p.id !== profile.id)

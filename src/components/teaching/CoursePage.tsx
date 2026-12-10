@@ -7,6 +7,8 @@ import { deleteFile, formatSize, openFile, putFile } from '../../files'
 import CourseWizard from './CourseWizard'
 import SyllabusImport from './SyllabusImport'
 import { ProgressBar, meetingSummary } from './Teaching'
+import { crcLink, downloadCourseFile } from '../../crc'
+import { buildICS, downloadICS } from '../../calendar'
 
 const TABS = ['Overview', 'Lessons', 'Schedule', 'Homework', 'Materials'] as const
 type Tab = (typeof TABS)[number]
@@ -79,14 +81,30 @@ export default function CoursePage({ course, profile }: Props) {
           <button className="btn primary" onClick={() => setImporting(true)}>
             Add syllabus
           </button>
-          <button className="btn ghost" onClick={() => setCrcNote(!crcNote)}>
-            Course file (CRC)
+          {profile.links?.crcUrl ? (
+            <a className="btn ghost" href={crcLink(profile.links.crcUrl, course)} target="_blank" rel="noreferrer">
+              Course file (CRC) ↗
+            </a>
+          ) : (
+            <button className="btn ghost" onClick={() => setCrcNote(!crcNote)}>
+              Course file (CRC)
+            </button>
+          )}
+          <button className="btn ghost" onClick={() => downloadCourseFile(course)} title="Course data as JSON for the CRC app">
+            Export course data
+          </button>
+          <button className="btn ghost" onClick={() => downloadICS(buildICS([course], [], course.name), `${course.code || course.name} calendar`)} title="Classes, exams and due dates for Google Calendar">
+            Add to calendar (.ics)
           </button>
         </div>
       </div>
       {crcNote && (
         <div className="note">
-          This button will open your <strong>CRC and course file</strong> app for this course. We'll connect it once that app is ready.
+          Set your <strong>CRC and course file</strong> app's address in{' '}
+          <button className="link" onClick={() => go('settings')}>
+            Settings
+          </button>{' '}
+          and this button will open it for this course. Meanwhile, <em>Export course data</em> saves everything about this course as a file the CRC app can import.
         </div>
       )}
 
