@@ -25,7 +25,12 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
   - **Problem of the day** (built-in bank, or fresh from your AI at your level or your students' current topic), also in the top bar
   - **Worksheet generator:** AI worksheets on any topic, or built-in problem makers (Calc II, pre-calc) with exact answer keys; print/PDF, LaTeX writer, Overleaf
   - **Classroom tools:** LaTeX writer (saved documents, templates: worksheet/exam/notes/Beamer, quick preview, "Compile in Overleaf" for the real PDF, .tex download) and graph plotter (download SVG)
-- **Other sections** (placeholders for now): My research, Today's reading, Math news.
+- **My research:**
+  - *New papers*: recent papers in your research interests, via OpenAlex (covers arXiv and journals; no key needed). Search the last year, filter to arXiv preprints. Paywalled papers show title, authors and a link. Optional AI summary.
+  - *Saved papers*: save or mark "to read", then track as read.
+  - *Ideas notebook*: notes with LaTeX math, tags, search, export to .tex or Overleaf.
+  - *Deadlines & conferences*: submissions, conferences, grants, reviews with countdowns. With AI on, suggests conferences (always verify dates).
+- **Other sections** (placeholders for now): Today's reading, Math news.
 
 ## How it's organised
 

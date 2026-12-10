@@ -5,6 +5,7 @@ import TopBar from './TopBar'
 import Home from './Home'
 import SectionPlaceholder from './SectionPlaceholder'
 import Teaching from './teaching/Teaching'
+import Research from './research/Research'
 
 interface Props {
   profile: Profile
@@ -34,6 +35,8 @@ export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
       <main className="main">
         {route === 'teaching' ? (
           <Teaching profile={profile} courseId={sub} />
+        ) : route === 'research' ? (
+          <Research profile={profile} sub={sub} />
         ) : section ? (
           <SectionPlaceholder section={section} />
         ) : (
