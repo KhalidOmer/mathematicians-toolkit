@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Paper, PaperStatus, Profile, SavedPaper } from '../../types'
 import { removeItem, upsert, useList } from '../../store'
 import { aiEnabled } from '../../ai'
-import { interestFeed, searchPapers, summarize } from '../../research'
+import { bibFile, bibtex, download, friendly, interestFeed, searchPapers, summarize } from '../../research'
 import { fmtDate } from '../../schedule'
 import { MathText } from '../Math'
 
@@ -12,11 +12,17 @@ const STATUS: [PaperStatus, string][] = [
   ['read', 'Read'],
 ]
 
-function PaperCard({ p, profile, saved }: { p: Paper; profile: Profile; saved?: SavedPaper }) {
+export function PaperCard({ p, profile, saved }: { p: Paper; profile: Profile; saved?: SavedPaper }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [summary, setSummary] = useState(saved?.summary ?? '')
+  const [copied, setCopied] = useState(false)
+  const copyBib = async () => {
+    await navigator.clipboard.writeText(bibtex(p))
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
   const hasAI = aiEnabled(profile.ai)
 
   const save = (status: PaperStatus) => upsert('papers', { ...p, profileId: profile.id, status, savedAt: new Date().toISOString(), note: '', summary })
@@ -41,6 +47,7 @@ function PaperCard({ p, profile, saved }: { p: Paper; profile: Profile; saved?: 
         <span className={'tag' + (p.venue === 'arXiv' ? ' kind-quiz' : '')}>{p.venue || 'Article'}</span>
         {p.openAccess && <span className="tag kind-holiday">Open access</span>}
         <span className="muted small">{fmtDate(p.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+        {!!p.citedBy && <span className="muted small">· cited {p.citedBy}×</span>}
       </div>
       <a className="paper-title" href={p.url} target="_blank" rel="noreferrer">
         <MathText text={p.title} />
@@ -70,6 +77,9 @@ function PaperCard({ p, profile, saved }: { p: Paper; profile: Profile; saved?: 
         <a className="btn ghost sm" href={p.url} target="_blank" rel="noreferrer">
           {p.openAccess ? 'Read ↗' : 'Open ↗'}
         </a>
+        <button className="btn ghost sm" onClick={copyBib} title="Copy a BibTeX entry">
+          {copied ? 'Copied ✓' : 'BibTeX'}
+        </button>
         <span className="spacer" />
         {saved ? (
           <>
@@ -114,7 +124,7 @@ export function Feed({ profile }: { profile: Profile }) {
     setGroups(null)
     interestFeed(profile, force)
       .then(setGroups)
-      .catch((e) => setErr((e as Error).message === 'Failed to fetch' ? 'Could not reach the paper database. Check your internet connection.' : (e as Error).message))
+      .catch((e) => setErr(friendly(e)))
   }
   useEffect(() => load(), [profile.id, profile.researchInterests.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -125,7 +135,7 @@ export function Feed({ profile }: { profile: Profile }) {
     try {
       setResults(await searchPapers(query.trim(), 365, false, 20))
     } catch (e) {
-      setErr((e as Error).message)
+      setErr(friendly(e))
     } finally {
       setBusy(false)
     }
@@ -212,6 +222,12 @@ export function Saved({ profile }: { profile: Profile }) {
             {s === 'all' ? 'All' : STATUS.find((x) => x[0] === s)![1]} ({s === 'all' ? saved.length : saved.filter((p) => p.status === s).length})
           </button>
         ))}
+        <span className="spacer" />
+        {list.length > 0 && (
+          <button className="btn ghost sm" onClick={() => download(bibFile(list), 'saved-papers.bib', 'application/x-bibtex')}>
+            Export BibTeX (.bib)
+          </button>
+        )}
       </div>
       <div className="paper-list" style={{ marginTop: 14 }}>
         {list.length === 0 && <p className="muted">No papers here yet. Save papers from the feed.</p>}

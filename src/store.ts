@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Course, Deadline, Idea, Profile, SavedPaper } from './types'
+import type { Course, Deadline, Idea, Profile, SavedPaper, Scholar, Submission } from './types'
 
 // Storage layer. Today it keeps everything in the browser (localStorage) so the
 // app runs locally with no server. All reads/writes go through this file, so it
@@ -14,16 +14,18 @@ interface State {
   papers: SavedPaper[]
   ideas: Idea[]
   deadlines: Deadline[]
+  scholars: Scholar[]
+  submissions: Submission[]
 }
 
-const empty: State = { profiles: [], activeProfileId: null, courses: [], papers: [], ideas: [], deadlines: [] }
+const empty: State = { profiles: [], activeProfileId: null, courses: [], papers: [], ideas: [], deadlines: [], scholars: [], submissions: [] }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty
     const parsed = JSON.parse(raw) as State
-    return { ...empty, ...parsed, profiles: parsed.profiles ?? [], courses: parsed.courses ?? [], papers: parsed.papers ?? [], ideas: parsed.ideas ?? [], deadlines: parsed.deadlines ?? [] }
+    return { ...empty, ...parsed, profiles: parsed.profiles ?? [], courses: parsed.courses ?? [], papers: parsed.papers ?? [], ideas: parsed.ideas ?? [], deadlines: parsed.deadlines ?? [], scholars: parsed.scholars ?? [], submissions: parsed.submissions ?? [] }
   } catch {
     return empty
   }
@@ -89,6 +91,8 @@ export function deleteProfile(id: string) {
     papers: keep(state.papers),
     ideas: keep(state.ideas),
     deadlines: keep(state.deadlines),
+    scholars: keep(state.scholars),
+    submissions: keep(state.submissions),
   })
 }
 
@@ -116,7 +120,7 @@ export function fileInUse(fileId: string): boolean {
 
 // ---------- Research: saved papers, ideas, deadlines ----------
 
-type ListKey = 'papers' | 'ideas' | 'deadlines'
+type ListKey = 'papers' | 'ideas' | 'deadlines' | 'scholars' | 'submissions'
 type Item<K extends ListKey> = State[K][number]
 
 export function useList<K extends ListKey>(key: K, profileId: string): Item<K>[] {

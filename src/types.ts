@@ -116,6 +116,7 @@ export interface Paper {
   doi: string
   openAccess: boolean
   abstract: string
+  citedBy?: number
 }
 
 export type PaperStatus = 'saved' | 'to-read' | 'read'
@@ -133,6 +134,7 @@ export interface Idea {
   title: string
   body: string // text with $…$ math
   tags: string[]
+  paperIds?: string[] // linked saved papers
   createdAt: string
   updatedAt: string
 }
@@ -149,4 +151,31 @@ export interface Deadline {
   url: string
   notes: string
   done: boolean
+}
+
+/** An author from OpenAlex: either the user's own scholar profile (me) or someone they follow. */
+export interface Scholar {
+  id: string // OpenAlex author id, e.g. "A5023888391"
+  profileId: string
+  name: string
+  institution: string
+  orcid: string
+  works: number
+  citations: number
+  hIndex: number
+  me: boolean
+}
+
+export type SubmissionStatus = 'drafting' | 'submitted' | 'under-review' | 'revision' | 'accepted' | 'published' | 'rejected'
+export interface Submission {
+  id: string
+  profileId: string
+  title: string
+  journal: string
+  coauthors: string
+  status: SubmissionStatus
+  submittedOn: string | null
+  url: string
+  notes: string
+  history: { status: SubmissionStatus; date: string }[]
 }

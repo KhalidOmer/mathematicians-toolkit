@@ -1,4 +1,4 @@
-import type { AISettings, Paper, Profile } from './types'
+import type { AISettings, Paper, Profile, Scholar } from './types'
 import { askAI } from './ai'
 import { addDays, today } from './schedule'
 
@@ -7,6 +7,7 @@ import { addDays, today } from './schedule'
 // preprints are found through OpenAlex too and labelled "arXiv".
 
 const API = 'https://api.openalex.org/works'
+const SELECT = 'id,doi,title,display_name,publication_date,authorships,primary_location,best_oa_location,open_access,abstract_inverted_index,cited_by_count'
 const MATH_FIELD = 'primary_topic.field.id:26' // OpenAlex field 26 = Mathematics
 
 interface OAWork {
@@ -20,6 +21,8 @@ interface OAWork {
   best_oa_location?: { landing_page_url?: string | null; pdf_url?: string | null } | null
   open_access?: { is_oa?: boolean; oa_url?: string | null }
   abstract_inverted_index?: Record<string, number[]> | null
+  cited_by_count?: number
+  referenced_works?: string[]
 }
 
 function abstractFrom(inv?: Record<string, number[]> | null): string {
@@ -43,6 +46,7 @@ function toPaper(w: OAWork): Paper {
     doi,
     openAccess: !!w.open_access?.is_oa,
     abstract: abstractFrom(w.abstract_inverted_index),
+    citedBy: w.cited_by_count,
   }
 }
 
@@ -53,7 +57,7 @@ export async function searchPapers(query: string, days = 90, mathOnly = true, pe
     filter,
     sort: 'publication_date:desc',
     'per-page': String(perPage),
-    select: 'id,doi,title,display_name,publication_date,authorships,primary_location,best_oa_location,open_access,abstract_inverted_index',
+    select: SELECT,
   })
   const res = await fetch(`${API}?${params}`)
   if (!res.ok) throw new Error(`Paper search failed (${res.status}). Try again later.`)
@@ -93,4 +97,156 @@ Abstract: ${p.abstract || '(no abstract available)'}
 Reader: a mathematician working on ${profile.researchInterests.join(', ') || profile.field}.
 In at most 3 short sentences: what is the main result, and why it might matter to this reader. Use $...$ for math. If the abstract is missing, say so briefly.`
   return (await askAI(ai, prompt)).trim()
+}
+
+// ---------- authors: my profile, followed authors, citations ----------
+
+interface OAAuthor {
+  id: string
+  display_name: string
+  orcid?: string | null
+  works_count?: number
+  cited_by_count?: number
+  summary_stats?: { h_index?: number }
+  last_known_institutions?: { display_name?: string }[]
+}
+
+const shortId = (id: string) => id.replace('https://openalex.org/', '')
+
+function toScholar(a: OAAuthor, profileId: string, me: boolean): Scholar {
+  return {
+    id: shortId(a.id),
+    profileId,
+    name: a.display_name,
+    institution: a.last_known_institutions?.[0]?.display_name ?? '',
+    orcid: (a.orcid ?? '').replace('https://orcid.org/', ''),
+    works: a.works_count ?? 0,
+    citations: a.cited_by_count ?? 0,
+    hIndex: a.summary_stats?.h_index ?? 0,
+    me,
+  }
+}
+
+async function getJSON<T>(url: string): Promise<T> {
+  const res = await fetch(url)
+  if (res.status === 404) throw new Error('Not found. Check the name or ORCID.')
+  if (!res.ok) throw new Error(`The paper database answered with an error (${res.status}). Try again later.`)
+  return (await res.json()) as T
+}
+
+const ORCID = /(\d{4}-\d{4}-\d{4}-\d{3}[\dX])/i
+
+/** Find authors by name, or by ORCID iD (e.g. 0000-0002-1825-0097). */
+export async function findScholars(query: string, profileId: string, me = false): Promise<Scholar[]> {
+  const sel = 'id,display_name,orcid,works_count,cited_by_count,summary_stats,last_known_institutions'
+  const orcid = query.match(ORCID)?.[1]
+  if (orcid) {
+    const a = await getJSON<OAAuthor>(`https://api.openalex.org/authors/orcid:${orcid.toUpperCase()}?select=${sel}`)
+    return [toScholar(a, profileId, me)]
+  }
+  const params = new URLSearchParams({ search: query, 'per-page': '8', select: sel })
+  const j = await getJSON<{ results: OAAuthor[] }>(`https://api.openalex.org/authors?${params}`)
+  return j.results.map((a) => toScholar(a, profileId, me))
+}
+
+/** Refresh an author's counts. */
+export async function refreshScholar(s: Scholar): Promise<Scholar> {
+  const a = await getJSON<OAAuthor>(`https://api.openalex.org/authors/${s.id}?select=id,display_name,orcid,works_count,cited_by_count,summary_stats,last_known_institutions`)
+  return { ...toScholar(a, s.profileId, s.me) }
+}
+
+async function works(filter: string, sort = 'publication_date:desc', perPage = 50, extra = ''): Promise<OAWork[]> {
+  const params = new URLSearchParams({ filter, sort, 'per-page': String(perPage), select: SELECT + extra })
+  return (await getJSON<{ results: OAWork[] }>(`${API}?${params}`)).results
+}
+
+/** An author's papers, newest first. */
+export async function authorPapers(authorId: string): Promise<Paper[]> {
+  return (await works(`author.id:${authorId}`, 'publication_date:desc', 100)).map(toPaper)
+}
+
+/** New papers by any of the followed authors (last `days` days). */
+export async function followedFeed(authorIds: string[], days = 180): Promise<Paper[]> {
+  if (!authorIds.length) return []
+  const out: Paper[] = []
+  // OpenAlex allows up to 100 OR-values per filter; keep requests small anyway
+  for (let i = 0; i < authorIds.length; i += 25) {
+    const ids = authorIds.slice(i, i + 25).join('|')
+    out.push(...(await works(`author.id:${ids},from_publication_date:${addDays(today(), -days)}`, 'publication_date:desc', 50)).map(toPaper))
+  }
+  const seen = new Set<string>()
+  return out.filter((p) => !seen.has(p.id) && (seen.add(p.id), true)).sort((a, b) => b.date.localeCompare(a.date))
+}
+
+export interface Citation {
+  paper: Paper // the citing paper
+  cites: string[] // titles of my papers it cites
+}
+
+/** Papers from the last `days` days that cite any of my papers. */
+export async function recentCitations(mine: Paper[], days = 365): Promise<Citation[]> {
+  const ids = mine.map((p) => p.id)
+  const title = new Map(mine.map((p) => ['https://openalex.org/' + p.id, p.title]))
+  const out: Citation[] = []
+  const seen = new Set<string>()
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50).join('|')
+    const ws = await works(`cites:${batch},from_publication_date:${addDays(today(), -days)}`, 'publication_date:desc', 100, ',referenced_works')
+    for (const w of ws) {
+      if (seen.has(w.id)) continue
+      seen.add(w.id)
+      out.push({ paper: toPaper(w), cites: (w.referenced_works ?? []).filter((r) => title.has(r)).map((r) => title.get(r)!) })
+    }
+  }
+  return out.sort((a, b) => b.paper.date.localeCompare(a.paper.date))
+}
+
+// ---------- BibTeX ----------
+
+const bibEscape = (s: string) => s.replace(/([&%#_])/g, '\\$1')
+
+export function bibKey(p: Paper, used?: Set<string>): string {
+  const last = (p.authors[0] ?? 'anon').split(/\s+/).pop()!.normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase() || 'anon'
+  const word = (p.title.toLowerCase().match(/[a-z]{4,}/g) ?? ['paper']).find((w) => !['with', 'from', 'that', 'some', 'their', 'into', 'over'].includes(w)) ?? 'paper'
+  let key = `${last}${p.date.slice(0, 4)}${word}`
+  if (used) {
+    let k = key
+    for (let c = 98; used.has(k); c++) k = key + String.fromCharCode(c)
+    used.add(k)
+    key = k
+  }
+  return key
+}
+
+export function bibtex(p: Paper, key = bibKey(p)): string {
+  const arxiv = p.venue === 'arXiv'
+  const fields: [string, string][] = [
+    ['title', `{${bibEscape(p.title)}}`],
+    ['author', `{${p.authors.join(' and ') || 'Unknown'}}`],
+    ['year', `{${p.date.slice(0, 4)}}`],
+  ]
+  if (arxiv) fields.push(['note', '{arXiv preprint}'])
+  else if (p.venue) fields.push(['journal', `{${bibEscape(p.venue)}}`])
+  if (p.doi) fields.push(['doi', `{${p.doi.replace('https://doi.org/', '')}}`])
+  if (p.url) fields.push(['url', `{${p.url}}`])
+  return `@${arxiv ? 'misc' : 'article'}{${key},\n${fields.map(([k, v]) => `  ${k} = ${v}`).join(',\n')}\n}`
+}
+
+export function bibFile(ps: Paper[]): string {
+  const used = new Set<string>()
+  return ps.map((p) => bibtex(p, bibKey(p, used))).join('\n\n') + '\n'
+}
+
+export function download(text: string, filename: string, type = 'text/plain') {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type }))
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
+/** A readable message for a failed request. */
+export function friendly(e: unknown): string {
+  const m = (e as Error)?.message ?? String(e)
+  return /failed to fetch|networkerror|load failed/i.test(m) ? 'Could not reach the paper database. Check your internet connection.' : m
 }
