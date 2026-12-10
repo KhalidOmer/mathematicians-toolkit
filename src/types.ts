@@ -179,3 +179,43 @@ export interface Submission {
   notes: string
   history: { status: SubmissionStatus; date: string }[]
 }
+
+// ---------- Today's reading ----------
+
+export type ReadingKind = 'paper' | 'chapter' | 'article' | 'video' | 'other'
+export type ReadingStatus = 'queued' | 'reading' | 'done'
+export interface ReadingItem {
+  id: string
+  profileId: string
+  title: string
+  url: string
+  kind: ReadingKind
+  by: string // authors, book, channel…
+  minutes: number | null // estimated length
+  why: string // why it was suggested / note to self
+  status: ReadingStatus
+  bookmark: string // "I stopped here": page, section, timestamp…
+  bookmarkAt: string | null
+  progress: number // 0–100
+  paperId: string | null // link to a saved research paper
+  addedAt: string
+  finishedAt: string | null
+}
+
+export interface ReadingNote {
+  id: string
+  profileId: string
+  itemId: string
+  date: string
+  body: string // with $…$ math
+  updatedAt: string
+}
+
+/** Minutes read on one reading day. id = date. */
+export interface ReadingLog {
+  id: string
+  profileId: string
+  date: string
+  minutes: number
+  itemIds: string[]
+}

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Course, Deadline, Idea, Profile, SavedPaper, Scholar, Submission } from './types'
+import type { Course, Deadline, Idea, Profile, ReadingItem, ReadingLog, ReadingNote, SavedPaper, Scholar, Submission } from './types'
 
 // Storage layer. Today it keeps everything in the browser (localStorage) so the
 // app runs locally with no server. All reads/writes go through this file, so it
@@ -16,16 +16,19 @@ interface State {
   deadlines: Deadline[]
   scholars: Scholar[]
   submissions: Submission[]
+  readingItems: ReadingItem[]
+  readingNotes: ReadingNote[]
+  readingLog: ReadingLog[]
 }
 
-const empty: State = { profiles: [], activeProfileId: null, courses: [], papers: [], ideas: [], deadlines: [], scholars: [], submissions: [] }
+const empty: State = { profiles: [], activeProfileId: null, courses: [], papers: [], ideas: [], deadlines: [], scholars: [], submissions: [], readingItems: [], readingNotes: [], readingLog: [] }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty
     const parsed = JSON.parse(raw) as State
-    return { ...empty, ...parsed, profiles: parsed.profiles ?? [], courses: parsed.courses ?? [], papers: parsed.papers ?? [], ideas: parsed.ideas ?? [], deadlines: parsed.deadlines ?? [], scholars: parsed.scholars ?? [], submissions: parsed.submissions ?? [] }
+    return { ...empty, ...parsed, profiles: parsed.profiles ?? [], courses: parsed.courses ?? [], papers: parsed.papers ?? [], ideas: parsed.ideas ?? [], deadlines: parsed.deadlines ?? [], scholars: parsed.scholars ?? [], submissions: parsed.submissions ?? [], readingItems: parsed.readingItems ?? [], readingNotes: parsed.readingNotes ?? [], readingLog: parsed.readingLog ?? [] }
   } catch {
     return empty
   }
@@ -93,6 +96,9 @@ export function deleteProfile(id: string) {
     deadlines: keep(state.deadlines),
     scholars: keep(state.scholars),
     submissions: keep(state.submissions),
+    readingItems: keep(state.readingItems),
+    readingNotes: keep(state.readingNotes),
+    readingLog: keep(state.readingLog),
   })
 }
 
@@ -120,7 +126,7 @@ export function fileInUse(fileId: string): boolean {
 
 // ---------- Research: saved papers, ideas, deadlines ----------
 
-type ListKey = 'papers' | 'ideas' | 'deadlines' | 'scholars' | 'submissions'
+type ListKey = 'papers' | 'ideas' | 'deadlines' | 'scholars' | 'submissions' | 'readingItems' | 'readingNotes' | 'readingLog'
 type Item<K extends ListKey> = State[K][number]
 
 export function useList<K extends ListKey>(key: K, profileId: string): Item<K>[] {
@@ -139,4 +145,9 @@ export function upsert<K extends ListKey>(key: K, item: Item<K>) {
 
 export function removeItem(key: ListKey, id: string, profileId: string) {
   commit({ ...state, [key]: (state[key] as Item<ListKey>[]).filter((x) => !(x.id === id && x.profileId === profileId)) })
+}
+
+/** Read one list outside React (e.g. in timers). */
+export function getList<K extends ListKey>(key: K, profileId: string): Item<K>[] {
+  return (state[key] as Item<K>[]).filter((x) => x.profileId === profileId)
 }

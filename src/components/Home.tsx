@@ -1,7 +1,8 @@
 import type { Profile, SectionId } from '../types'
 import { SECTIONS } from '../sections'
-import { useCourses } from '../store'
-import { courseStatus } from '../schedule'
+import { useCourses, useList } from '../store'
+import { courseStatus, daysBetween, today } from '../schedule'
+import { readingDay, useDay } from '../reading'
 
 function greeting() {
   const h = new Date().getHours()
@@ -10,6 +11,26 @@ function greeting() {
 
 export default function Home({ profile, onOpen }: { profile: Profile; onOpen: (s: SectionId) => void }) {
   const running = useCourses(profile.id).filter((c) => courseStatus(c) !== 'finished')
+  const nextDeadline = useList('deadlines', profile.id)
+    .filter((d) => !d.done && d.date >= today())
+    .sort((a, b) => a.date.localeCompare(b.date))[0]
+  const day = useDay(profile)
+  const items = useList('readingItems', profile.id)
+  const pickedItem = day?.picked ? items.find((i) => i.id === day.picked) : undefined
+  const readToday = useList('readingLog', profile.id).find((l) => l.id === readingDay(profile))?.minutes ?? 0
+  const status = (id: string) => {
+    if (id === 'teaching') return running.length ? running.map((c) => c.name).join(' · ') : 'Add your first course'
+    if (id === 'research') {
+      if (!nextDeadline) return 'Papers, ideas, deadlines'
+      const n = daysBetween(today(), nextDeadline.date)
+      return `Next: ${nextDeadline.title} (${n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`})`
+    }
+    if (id === 'reading') {
+      if (!pickedItem) return 'Pick today\'s reading'
+      return `${pickedItem.status === 'done' ? '✓ ' : ''}${pickedItem.title}${readToday >= 1 ? ` · ${Math.round(readToday)} min today` : ''}`
+    }
+    return 'Being built'
+  }
   return (
     <>
       <section className="hero">
@@ -29,11 +50,7 @@ export default function Home({ profile, onOpen }: { profile: Profile; onOpen: (s
               <h2>{s.label}</h2>
             </div>
             <p>{s.blurb}</p>
-            {s.id === 'teaching' ? (
-              <span className="soon">{running.length ? running.map((c) => c.name).join(' · ') : 'Add your first course'}</span>
-            ) : (
-              <span className="soon">Being built</span>
-            )}
+            <span className="soon">{status(s.id)}</span>
           </button>
         ))}
       </div>
