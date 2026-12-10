@@ -61,3 +61,11 @@ Stack: React + TypeScript + Vite. No server yet; everything is saved in your bro
 ## AI (optional, bring your own)
 
 Each person connects their own AI in the welcome questions or in Edit profile: a free Google Gemini key, or their own Claude or ChatGPT key. The key stays in that browser and is sent only to the chosen service (`src/ai.ts`). "Sign in with a paid ChatGPT/Claude plan" is shown as coming soon; those need the app to be approved by the provider. With no AI, everything still works.
+
+## Settings and connections (avatar menu → Settings)
+
+- **Install as an app** on phone or laptop (PWA, works offline).
+- **Morning digest at 7:00** pushed to your phone with the free [ntfy](https://ntfy.sh) app: problem of the day, new arXiv papers in your interests, math news, on this day. Runs on GitHub Actions (`.github/workflows/digest.yml`, script `scripts/digest.ts`). Setup: secret `NTFY_TOPIC`; variables `DIGEST_INTERESTS`, `APP_URL`, `DIGEST_TZ`, optional `DIGEST_LEVEL`. Try locally: `DRY_RUN=1 node --experimental-strip-types scripts/digest.ts`.
+- **Calendar:** download an .ics (classes as weekly events, exams, holidays, homework due dates, research deadlines) and import into Google Calendar; per-deadline "Add to Google Calendar" links; optional live read-only Google Calendar connection (needs your own OAuth client ID) that shows your next event in the top bar.
+- **CRC app:** set its address (with `{code}`, `{name}`, `{term}`, `{id}`) and the course page button opens it; "Export course data" saves the course as JSON for import.
+- **Backup / restore** all app data to move between devices.

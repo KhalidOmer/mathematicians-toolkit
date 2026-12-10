@@ -1,0 +1,30 @@
+name: Morning digest
+
+# Pushes the daily digest to your phone through ntfy.
+# 02:55 UTC = 06:55 in Dubai (GitHub may start scheduled runs a few minutes late).
+on:
+  schedule:
+    - cron: '55 2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and send digest
+        run: node --experimental-strip-types scripts/digest.ts
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DIGEST_INTERESTS: ${{ vars.DIGEST_INTERESTS }}
+          DIGEST_LEVEL: ${{ vars.DIGEST_LEVEL }}
+          DIGEST_TZ: ${{ vars.DIGEST_TZ }}
+          APP_URL: ${{ vars.APP_URL }}
+          NTFY_SERVER: ${{ vars.NTFY_SERVER }}

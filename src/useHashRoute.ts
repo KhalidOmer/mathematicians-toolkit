@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { SectionId } from './types'
 
-const valid: SectionId[] = ['home', 'teaching', 'research', 'reading', 'news']
+const valid: SectionId[] = ['home', 'teaching', 'research', 'reading', 'news', 'settings']
 
 export interface Route {
   section: SectionId
