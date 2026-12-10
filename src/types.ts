@@ -26,7 +26,7 @@ export interface Profile {
   ai?: AISettings
   // Connections set up in Settings (all optional)
   links?: Links
-  // Colour theme picked in Settings (default: walnut)
+  // Colour theme picked in Settings (default: burgundy)
   theme?: import('./theme').ThemeId
 }
 
