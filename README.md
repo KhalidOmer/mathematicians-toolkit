@@ -2,6 +2,8 @@
 
 A personal dashboard for mathematicians: teaching, research, daily reading and math news in one place.
 
+**Open the app:** https://khalidomer.github.io/mathematicians-toolkit/ (published by `.github/workflows/deploy.yml` on every change to `main`).
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) (version 20 or newer) installed once.
