@@ -35,7 +35,13 @@ npm run dev     # then open the address it prints, e.g. http://localhost:5173
   - *BibTeX*: copy an entry from any paper, or export saved papers / your papers as a .bib file. Ideas can link to saved papers (listed in the .tex export).
   - *Graph explorer*: zero-divisor, unit, unitary Cayley and total graphs of ℤₙ, ℤₘ×ℤₙ, ℤₙ[i]; power, enhanced power, commuting and non-commuting graphs of cyclic, product, dihedral, symmetric, alternating and quaternion groups. Draws the graph, computes invariants (diameter, girth, clique and independence numbers, bipartite…), exports TikZ or opens in Overleaf, saves to the ideas notebook.
   - *Deadlines & conferences*: submissions, conferences, grants, reviews with countdowns. With AI on, suggests conferences (always verify dates).
-- **Other sections** (placeholders for now): Today's reading, Math news.
+- **Today's reading:**
+  - *Today*: three suggestions each morning (from your digest time, default 7:00): continue what you were reading, your reading list or research "to read" papers, a well-cited open-access paper in your interests, an AI-suggested chapter/article/lecture (with AI on), or a good place to browse. Pick one.
+  - Reading view: timer toward your daily minutes, "I stopped here" bookmark with % progress, LaTeX notes with preview. Unfinished items come back as "Continue" the next day.
+  - *Reading list*: add papers, book chapters, blog posts, videos; add research "to read" papers.
+  - *Notes*: all reading notes, searchable; export to PDF (print), .tex or Overleaf.
+  - *This week*: minutes per day vs target, streak, what you read, notes, and an optional AI summary of the week.
+- **Other sections** (placeholders for now): Math news.
 
 ## How it's organised
 

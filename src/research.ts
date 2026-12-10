@@ -250,3 +250,14 @@ export function friendly(e: unknown): string {
   const m = (e as Error)?.message ?? String(e)
   return /failed to fetch|networkerror|load failed/i.test(m) ? 'Could not reach the paper database. Check your internet connection.' : m
 }
+
+/** Well-cited open-access papers on a topic from the last few years, surveys first: good daily reading. */
+export async function readablePapers(topic: string): Promise<Paper[]> {
+  const filter = `is_oa:true,${MATH_FIELD},from_publication_date:${addDays(today(), -365 * 6)}`
+  const get = async (search: string) => {
+    const params = new URLSearchParams({ search, filter, sort: 'cited_by_count:desc', 'per-page': '25', select: SELECT })
+    return (await getJSON<{ results: OAWork[] }>(`${API}?${params}`)).results.map(toPaper)
+  }
+  const surveys = await get(`(${topic}) AND (survey OR introduction OR overview OR notes)`)
+  return surveys.length >= 3 ? surveys : [...surveys, ...(await get(topic))]
+}
