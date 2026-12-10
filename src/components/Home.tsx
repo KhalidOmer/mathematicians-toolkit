@@ -38,6 +38,7 @@ export default function Home({ profile, onOpen }: { profile: Profile; onOpen: (s
   return (
     <>
       <section className="hero">
+        <p className="eyebrow">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         <h1>
           {greeting()}, {[profile.title, profile.name].filter(Boolean).join(' ')}
         </h1>

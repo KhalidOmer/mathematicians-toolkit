@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Links, Profile } from '../types'
+import { THEMES } from '../theme'
 import { saveProfile, useCourses, useList } from '../store'
 import { buildICS, cachedGoogleEvents, connectGoogle, disconnectGoogle, downloadICS, eventDate, fetchGoogleEvents, googleToken } from '../calendar'
 import { fmtWhen } from '../schedule'
@@ -96,6 +97,24 @@ export default function Settings({ profile }: { profile: Profile }) {
         <div className="card-head">
           <span className="card-icon">⚙</span>
           <h1>Settings and connections</h1>
+        </div>
+      </div>
+
+      <div className="panel-card">
+        <h3>🎨 Colours</h3>
+        <div className="themes">
+          {THEMES.map((t) => {
+            const on = (profile.theme ?? 'walnut') === t.id
+            return (
+              <button key={t.id} className={'theme-pick' + (on ? ' on' : '')} onClick={() => saveProfile({ ...profile, theme: t.id })} aria-pressed={on}>
+                <span className="theme-swatch" style={{ background: t.paper }}>
+                  <span style={{ background: t.frame }} />
+                  <span style={{ background: t.accent }} />
+                </span>
+                {t.name}
+              </button>
+            )
+          })}
         </div>
       </div>
 
