@@ -13,6 +13,10 @@
   --card: #fffcf7;   /* card stock */
   --frame-line: #3a2f27;
   --cream: #efe3d2;
+  --nav-text: #bfae9b;
+  --nav-ring: #5b4a3c;
+  --nav-icon: #cdb89f;
+  --pill-label: #b58c63;
   --radius: 10px;
   --shadow: 0 1px 0 rgba(23, 18, 15, 0.04), 0 6px 18px -8px rgba(23, 18, 15, 0.18);
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
@@ -571,7 +575,7 @@ body {
   background-image: radial-gradient(circle at 1px 1px, rgba(23, 18, 15, 0.075) 1px, transparent 0);
   background-size: 22px 22px;
 }
-::selection { background: #e2c49f; }
+::selection { background: color-mix(in srgb, var(--blue) 35%, var(--card)); }
 
 /* frame: top bar + side rail share the espresso colour */
 .topbar { background: var(--navy); border-bottom: 1px solid var(--frame-line); }
@@ -580,19 +584,19 @@ body {
 .brand-text { font-family: var(--serif); font-size: 1.12rem; font-weight: 600; }
 .pill { background: transparent; border: 1px solid var(--frame-line); border-radius: 8px; color: var(--cream); padding: 5px 12px; }
 .pill-btn { cursor: pointer; text-decoration: none; }
-.pill-btn:hover { border-color: var(--blue); background: rgba(139, 90, 43, 0.12); }
-.pill-label { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: #b58c63; }
+.pill-btn:hover { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+.pill-label { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--pill-label); }
 .avatar { background: var(--blue); border: 2px solid var(--frame-line); color: var(--cream); font-family: var(--serif); }
 
 .nav { background: var(--navy); border-right: 1px solid var(--frame-line); padding: 22px 12px; gap: 6px; }
 .nav::before { content: ''; position: absolute; left: 37px; top: 42px; bottom: 0; width: 1.5px; background: linear-gradient(var(--frame-line) 70%, transparent); max-height: 232px; }
-.nav button { color: #bfae9b; padding: 9px 10px; gap: 14px; border-radius: 8px; position: relative; }
+.nav button { color: var(--nav-text); padding: 9px 10px; gap: 14px; border-radius: 8px; position: relative; }
 .nav button:hover { background: var(--navy-2); color: var(--cream); }
 .nav button.active { background: transparent; color: var(--cream); font-weight: 600; }
 .nav button.active .nav-label { border-bottom: 1.5px solid var(--blue); padding-bottom: 1px; }
-.nav-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); border: 1.5px solid #5b4a3c; font-size: 0.95rem; color: #cdb89f; position: relative; z-index: 1; flex: none; }
-.nav button:hover .nav-icon { border-color: #8a7560; }
-.nav button.active .nav-icon { background: var(--blue); border-color: var(--blue); color: #fff8ee; box-shadow: 0 0 0 4px rgba(139, 90, 43, 0.22); }
+.nav-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); border: 1.5px solid var(--nav-ring); font-size: 0.95rem; color: var(--nav-icon); position: relative; z-index: 1; flex: none; }
+.nav button:hover .nav-icon { border-color: color-mix(in srgb, var(--nav-ring) 55%, var(--nav-text)); }
+.nav button.active .nav-icon { background: var(--blue); border-color: var(--blue); color: #fff8ee; box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 25%, transparent); }
 
 /* page */
 .main { padding: 34px 40px 48px; max-width: 1160px; }
@@ -640,7 +644,7 @@ a { color: var(--blue); }
 
 /* panels and lists share the card stock */
 .panel-card, .paper, .news, .deadline, .note-card { border-radius: var(--radius); box-shadow: var(--shadow); border-color: var(--line); }
-.paper:hover, .news:hover { border-color: #cdb79a; }
+.paper:hover, .news:hover { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
 .paper-title { font-family: var(--serif); font-size: 1.08rem; color: var(--navy); }
 .sugg h3, .rv-head h2 { font-family: var(--serif); }
 .stats div { background: var(--card); border: 1px solid var(--line); }
@@ -659,7 +663,7 @@ legend { font-family: var(--serif); }
   .page-head h1 { font-size: 1.5rem; }
   .nav { padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--frame-line); }
   .nav::before { display: none; }
-  .nav button { gap: 3px; color: #bfae9b; }
+  .nav button { gap: 3px; color: var(--nav-text); }
   .nav-icon { width: 28px; height: 28px; font-size: 0.85rem; }
   .nav button.active { background: none; }
   .nav button.active .nav-label { border-bottom: 0; }
@@ -668,3 +672,15 @@ legend { font-family: var(--serif); }
 @media print {
   body { background: #fff; }
 }
+
+/* ---------- Colour themes (picked in Settings; walnut is :root) ---------- */
+:root[data-theme="forest"] { --navy: #14201b; --navy-2: #22332b; --blue: #2f6b4f; --rust: #b0563a; --sky: #f2f0e8; --sky-2: #d6e0d4; --muted: #5c665f; --line: #d9ddd2; --card: #fdfdf9; --frame-line: #2e4238; --cream: #e6ebe3; --nav-text: #a9bcb1; --nav-ring: #3f574b; --nav-icon: #c4d3ca; --pill-label: #8fb3a0; --ink: #14201b; }
+:root[data-theme="midnight"] { --navy: #151a26; --navy-2: #232a3a; --blue: #a67c2e; --rust: #b5482f; --sky: #f4f1ea; --sky-2: #e8dfc8; --muted: #5f6372; --line: #dfdacd; --card: #fffdf8; --frame-line: #2c3447; --cream: #ece6d8; --nav-text: #aab0c0; --nav-ring: #3d465c; --nav-icon: #c9cedb; --pill-label: #c4a465; --ink: #151a26; }
+:root[data-theme="slate"] { --navy: #1f2328; --navy-2: #2e343b; --blue: #b5532d; --rust: #9c3d22; --sky: #f4efe9; --sky-2: #ecd8cb; --muted: #646a70; --line: #e2d9cf; --card: #fffcf9; --frame-line: #363d45; --cream: #efe6dd; --nav-text: #b3b9bf; --nav-ring: #4a525b; --nav-icon: #cfd4d8; --pill-label: #d08a6a; --ink: #1f2328; }
+:root[data-theme="burgundy"] { --navy: #1b1416; --navy-2: #2b2124; --blue: #7f2337; --rust: #a34a1f; --sky: #f5f0ec; --sky-2: #ead3d6; --muted: #6a5d60; --line: #e3d6d4; --card: #fffbfa; --frame-line: #3a2d31; --cream: #efe2e0; --nav-text: #bfaeb2; --nav-ring: #5a454b; --nav-icon: #d3c1c5; --pill-label: #b47a87; --ink: #1b1416; }
+.themes { display: flex; flex-wrap: wrap; gap: 10px; }
+.theme-pick { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.theme-pick:hover { border-color: var(--blue); }
+.theme-pick.on { border-color: var(--navy); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
+.theme-swatch { display: flex; gap: 3px; padding: 4px; border-radius: 6px; border: 1px solid var(--line); }
+.theme-swatch span { width: 14px; height: 22px; border-radius: 3px; }

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { applyTheme } from './theme'
 import { useActiveProfile, useStore } from './store'
 import Onboarding from './components/Onboarding'
 import ProfilePicker from './components/ProfilePicker'
@@ -10,6 +11,7 @@ export default function App() {
   const profile = useActiveProfile()
   // null = not editing; 'new' = creating another profile; a Profile = editing it
   const [editing, setEditing] = useState<Profile | 'new' | null>(null)
+  useEffect(() => applyTheme(profile?.theme), [profile?.theme])
 
   if (editing) {
     return (
