@@ -83,11 +83,11 @@ export default function CoursePage({ course, profile }: Props) {
           </button>
           {profile.links?.crcUrl ? (
             <a className="btn ghost" href={crcLink(profile.links.crcUrl, course)} target="_blank" rel="noreferrer">
-              Course file (CRC) ↗
+              Course file ↗
             </a>
           ) : (
             <button className="btn ghost" onClick={() => setCrcNote(!crcNote)}>
-              Course file (CRC)
+              Course file
             </button>
           )}
           <button className="btn ghost" onClick={() => downloadCourseFile(course)} title="Course data as JSON for the CRC app">

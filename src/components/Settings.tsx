@@ -269,7 +269,7 @@ export default function Settings({ profile }: { profile: Profile }) {
       <div className="panel-card">
         <h3>🗂 CRC and course file app</h3>
         <p className="small">
-          The <em>Course file (CRC)</em> button on each course page opens this address. You can use <code>{'{code}'}</code>, <code>{'{name}'}</code>, <code>{'{term}'}</code> and{' '}
+          The <em>Course file</em> button on each course page opens this address. You can use <code>{'{code}'}</code>, <code>{'{name}'}</code>, <code>{'{term}'}</code> and{' '}
           <code>{'{id}'}</code> to open the right course, e.g. <code>{'https://my-crc-app.example/course/{code}'}</code> or <code>{'crc://open?course={code}'}</code>.
         </p>
         <div className="add-row">
