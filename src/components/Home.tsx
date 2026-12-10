@@ -3,6 +3,7 @@ import { SECTIONS } from '../sections'
 import { useCourses, useList } from '../store'
 import { courseStatus, daysBetween, today } from '../schedule'
 import { readingDay, useDay } from '../reading'
+import { cachedNews, useReadIds } from '../news'
 
 function greeting() {
   const h = new Date().getHours()
@@ -18,7 +19,10 @@ export default function Home({ profile, onOpen }: { profile: Profile; onOpen: (s
   const items = useList('readingItems', profile.id)
   const pickedItem = day?.picked ? items.find((i) => i.id === day.picked) : undefined
   const readToday = useList('readingLog', profile.id).find((l) => l.id === readingDay(profile))?.minutes ?? 0
+  const readIds = useReadIds(profile.id)
+  const newsLeft = cachedNews(profile.id).filter((n) => !readIds.includes(n.id)).length
   const status = (id: string) => {
+    if (id === 'news') return newsLeft ? `${newsLeft} new stories today` : 'Quanta, Hacker News, on this day'
     if (id === 'teaching') return running.length ? running.map((c) => c.name).join(' · ') : 'Add your first course'
     if (id === 'research') {
       if (!nextDeadline) return 'Papers, ideas, deadlines'
