@@ -3,6 +3,7 @@ import type { SectionId } from './types'
 export interface SectionInfo {
   id: Exclude<SectionId, 'home'>
   label: string
+  short: string // phone bottom menu
   icon: string
   blurb: string
   comingSoon: string[]
@@ -13,6 +14,7 @@ export const SECTIONS: SectionInfo[] = [
   {
     id: 'teaching',
     label: 'My teaching',
+    short: 'Teaching',
     icon: '∫',
     blurb: 'Your courses, schedule and classroom tools.',
     comingSoon: [
@@ -22,6 +24,7 @@ export const SECTIONS: SectionInfo[] = [
   {
     id: 'research',
     label: 'My research',
+    short: 'Research',
     icon: '◇',
     blurb: 'New papers and developments in your field.',
     comingSoon: [
@@ -33,6 +36,7 @@ export const SECTIONS: SectionInfo[] = [
   {
     id: 'reading',
     label: "Today's reading",
+    short: 'Reading',
     icon: '¶',
     blurb: 'A little reading every day, with notes.',
     comingSoon: [
@@ -45,6 +49,7 @@ export const SECTIONS: SectionInfo[] = [
   {
     id: 'news',
     label: 'Math news',
+    short: 'News',
     icon: '✦',
     blurb: 'What is happening in the math world.',
     comingSoon: ['5 to 10 news items a day (Quanta and more)', 'On this day in math'],
