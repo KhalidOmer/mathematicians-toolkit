@@ -64,7 +64,7 @@ export default function TopBar({ profile, onEditProfile, onNewProfile, onHome }:
       </button>
 
       <div className="topbar-info">
-        <div className="pill">
+        <div className="pill pill-today">
           <span className="pill-label">Today</span>
           <span>{formatDate(now, profile.timezone)}</span>
         </div>

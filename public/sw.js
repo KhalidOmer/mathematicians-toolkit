@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached so the app opens without a connection.
 // Pages are fetched network-first (so updates arrive), assets cache-first (they are content-hashed).
-const CACHE = 'mt-v1'
+const CACHE = 'mt-v2'
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './favicon.svg'])).then(() => self.skipWaiting()))

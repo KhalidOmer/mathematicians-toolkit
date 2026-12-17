@@ -697,3 +697,20 @@ legend { font-family: var(--serif); }
 .theme-pick.on { border-color: var(--navy); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
 .theme-swatch { display: flex; gap: 3px; padding: 4px; border-radius: 6px; border: 1px solid var(--line); }
 .theme-swatch span { width: 14px; height: 22px; border-radius: 3px; }
+
+/* ---------- Design review fixes (2026-12-17) ---------- */
+.nav-short { display: none; }
+.tabs { flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .nav-long { display: none; }
+  .nav-short { display: inline; }
+  .nav-label { max-width: none; }
+  .nav button { min-width: 0; }
+  /* top bar: the page already shows the date, so keep next event + problem */
+  .topbar-info .pill-today { display: none; }
+  .topbar-info { overflow-x: visible; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .topbar-info .pill { min-width: 0; }
+  .topbar-info .pill > span:not(.pill-label) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+/* navy: grey-blue page, white cards so boxes stand out */
+:root[data-theme="navy"] { --sky: #eef2f8; --card: #ffffff; --line: #d3dce9; }

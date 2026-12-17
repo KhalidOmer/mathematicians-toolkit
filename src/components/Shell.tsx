@@ -31,7 +31,7 @@ export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
         {SECTIONS.map((s) => (
           <button key={s.id} className={route === s.id ? 'active' : ''} onClick={() => go(s.id)}>
             <span className="nav-icon">{s.icon}</span>
-            <span className="nav-label">{s.label}</span>
+            <span className="nav-label"><span className="nav-long">{s.label}</span><span className="nav-short">{s.short}</span></span>
           </button>
         ))}
       </nav>
