@@ -37,7 +37,7 @@ const dotsAndPaths: IconSet = {
 }
 
 export const ICON_STYLES = { fineLines, boldShapes, dotsAndPaths }
-export const PAGE_ICON_STYLE: keyof typeof ICON_STYLES = 'boldShapes'
+export const PAGE_ICON_STYLE: keyof typeof ICON_STYLES = 'dotsAndPaths'
 
 export default function PageIcon({ page, size = 18 }: { page: PageKey; size?: number }) {
   return (
