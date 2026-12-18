@@ -5,6 +5,7 @@ import { saveProfile, useCourses, useList } from '../store'
 import { buildICS, cachedGoogleEvents, connectGoogle, disconnectGoogle, downloadICS, eventDate, fetchGoogleEvents, googleToken } from '../calendar'
 import { fmtWhen } from '../schedule'
 import { crcLink } from '../crc'
+import PageIcon from './PageIcon'
 
 interface InstallPrompt extends Event {
   prompt(): Promise<void>
@@ -95,7 +96,7 @@ export default function Settings({ profile }: { profile: Profile }) {
     <section className="settings">
       <div className="page-head">
         <div className="card-head">
-          <span className="card-icon">⚙</span>
+          <span className="card-icon"><PageIcon page="settings" size={20} /></span>
           <h1>Settings and connections</h1>
         </div>
       </div>

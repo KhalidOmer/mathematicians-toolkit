@@ -3,6 +3,7 @@ import type { Profile } from '../../types'
 import { upsert, useList } from '../../store'
 import { blankItem } from '../../reading'
 import { dailyNews, onThisDay, setRead, useReadIds, type DailyNews, type DayFact, type NewsItem } from '../../news'
+import PageIcon from '../PageIcon'
 
 const ago = (iso: string) => {
   const h = (Date.now() - new Date(iso).getTime()) / 3600000
@@ -118,7 +119,7 @@ export default function News({ profile }: { profile: Profile }) {
     <section>
       <div className="page-head">
         <div className="card-head">
-          <span className="card-icon">✦</span>
+          <span className="card-icon"><PageIcon page="news" size={20} /></span>
           <h1>Math news</h1>
         </div>
       </div>

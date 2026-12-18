@@ -1,10 +1,11 @@
 import type { SectionInfo } from '../sections'
+import PageIcon from './PageIcon'
 
 export default function SectionPlaceholder({ section }: { section: SectionInfo }) {
   return (
     <section className="placeholder">
       <div className="card-head">
-        <span className="card-icon">{section.icon}</span>
+        <span className="card-icon"><PageIcon page={section.id} size={20} /></span>
         <h1>{section.label}</h1>
       </div>
       <p className="muted">{section.blurb}</p>

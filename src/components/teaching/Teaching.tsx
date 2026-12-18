@@ -8,6 +8,7 @@ import CoursePage from './CoursePage'
 import ProblemOfDay from './ProblemOfDay'
 import LatexTool from './LatexTool'
 import WorksheetTool from './WorksheetTool'
+import PageIcon from '../PageIcon'
 const GraphTool = lazy(() => import('./GraphTool')) // mathjs is large; load on demand
 
 export const meetingSummary = (c: Course) =>
@@ -97,7 +98,7 @@ export default function Teaching({ profile, courseId }: { profile: Profile; cour
     <section>
       <div className="page-head">
         <div className="card-head">
-          <span className="card-icon">∫</span>
+          <span className="card-icon"><PageIcon page="teaching" size={20} /></span>
           <h1>My teaching</h1>
         </div>
         <button className="btn primary" onClick={() => setAdding(true)}>
