@@ -781,3 +781,9 @@ legend { font-family: var(--serif); }
   .sheet, .sheet-teaching { padding: 16px; }
   .sheet-teaching .sheet-head h2 { font-size: 1.2rem; }
 }
+
+/* Page icons (components/PageIcon.tsx): --icon-bg is the colour behind the icon, for cut-outs. */
+.page-icon { display: block; }
+.nav-icon { --icon-bg: var(--navy); }
+.nav button.active .nav-icon { --icon-bg: var(--blue); }
+.card-icon { --icon-bg: var(--card); }

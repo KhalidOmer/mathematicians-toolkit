@@ -6,6 +6,7 @@ import { fmtDate } from '../../schedule'
 import { MathText } from '../Math'
 import { kindIcon, kindLabel, pick, readingDay, refreshDay, startTimer, stopTimer, unpick, useDay, useTimer, type Candidate, type Source } from '../../reading'
 import { ReadingList, Notes, Week } from './ReadingExtras'
+import PageIcon from '../PageIcon'
 
 const TABS = [
   ['', 'Today'],
@@ -29,7 +30,7 @@ export default function Reading({ profile, sub }: { profile: Profile; sub: strin
     <section>
       <div className="page-head">
         <div className="card-head">
-          <span className="card-icon">¶</span>
+          <span className="card-icon"><PageIcon page="reading" size={20} /></span>
           <h1>Today's reading</h1>
         </div>
       </div>

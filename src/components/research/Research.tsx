@@ -8,6 +8,7 @@ import Deadlines from './Deadlines'
 import GraphExplorer from './GraphExplorer'
 import Submissions from './Submissions'
 import { Following, MyPapers } from './Scholars'
+import PageIcon from '../PageIcon'
 
 const TABS = [
   ['', 'New papers'],
@@ -29,7 +30,7 @@ export default function Research({ profile, sub }: { profile: Profile; sub: stri
     <section>
       <div className="page-head">
         <div className="card-head">
-          <span className="card-icon">◇</span>
+          <span className="card-icon"><PageIcon page="research" size={20} /></span>
           <h1>My research</h1>
         </div>
       </div>

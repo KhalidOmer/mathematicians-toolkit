@@ -9,6 +9,7 @@ import Research from './research/Research'
 import Reading from './reading/Reading'
 import News from './news/News'
 import Settings from './Settings'
+import PageIcon from './PageIcon'
 
 interface Props {
   profile: Profile
@@ -25,12 +26,12 @@ export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
       <TopBar profile={profile} onEditProfile={onEditProfile} onNewProfile={onNewProfile} onHome={() => go('home')} />
       <nav className="nav" aria-label="Sections">
         <button className={route === 'home' ? 'active' : ''} onClick={() => go('home')}>
-          <span className="nav-icon">⌂</span>
+          <span className="nav-icon"><PageIcon page="home" /></span>
           <span className="nav-label">Home</span>
         </button>
         {SECTIONS.map((s) => (
           <button key={s.id} className={route === s.id ? 'active' : ''} onClick={() => go(s.id)}>
-            <span className="nav-icon">{s.icon}</span>
+            <span className="nav-icon"><PageIcon page={s.id} /></span>
             <span className="nav-label"><span className="nav-long">{s.label}</span><span className="nav-short">{s.short}</span></span>
           </button>
         ))}
