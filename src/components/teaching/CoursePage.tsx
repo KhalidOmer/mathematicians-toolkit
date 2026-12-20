@@ -7,7 +7,7 @@ import { deleteFile, formatSize, openFile, putFile } from '../../files'
 import CourseWizard from './CourseWizard'
 import SyllabusImport from './SyllabusImport'
 import { ProgressBar, meetingSummary } from './Teaching'
-import { crcLink, downloadCourseFile } from '../../crc'
+import { crcLink, crcTemplate, downloadCourseFile, isDesktopLink } from '../../crc'
 import { buildICS, downloadICS } from '../../calendar'
 
 const TABS = ['Overview', 'Lessons', 'Schedule', 'Homework', 'Materials'] as const
@@ -23,6 +23,7 @@ export default function CoursePage({ course, profile }: Props) {
   const [importing, setImporting] = useState(false)
   const [editing, setEditing] = useState<null | 'edit' | 'copy'>(null)
   const [crcNote, setCrcNote] = useState(false)
+  const crcTpl = crcTemplate(profile.links?.crcUrl)
   const update = (patch: Partial<Course>) => saveCourse({ ...course, ...patch })
 
   if (editing) {
@@ -81,14 +82,22 @@ export default function CoursePage({ course, profile }: Props) {
           <button className="btn primary" onClick={() => setImporting(true)}>
             Add syllabus
           </button>
-          {profile.links?.crcUrl ? (
-            <a className="btn ghost" href={crcLink(profile.links.crcUrl, course)} target="_blank" rel="noreferrer">
+          {isDesktopLink(crcTpl) ? (
+            <>
+              <a className="btn ghost" href={crcLink(crcTpl, course, 'build')} title="Opens your Course File app on Build Course File">
+                Course file
+              </a>
+              <a className="btn ghost" href={crcLink(crcTpl, course, 'prepare')} title="Opens your Course File app on Prepare CRC">
+                Prepare CRC
+              </a>
+              <button className="btn ghost" onClick={() => setCrcNote(!crcNote)} aria-label="How the course file buttons work" title="Nothing happens?">
+                ?
+              </button>
+            </>
+          ) : (
+            <a className="btn ghost" href={crcLink(crcTpl, course)} target="_blank" rel="noreferrer">
               Course file ↗
             </a>
-          ) : (
-            <button className="btn ghost" onClick={() => setCrcNote(!crcNote)}>
-              Course file
-            </button>
           )}
           <button className="btn ghost" onClick={() => downloadCourseFile(course)} title="Course data as JSON for the CRC app">
             Export course data
@@ -100,11 +109,13 @@ export default function CoursePage({ course, profile }: Props) {
       </div>
       {crcNote && (
         <div className="note">
-          Set your <strong>CRC and course file</strong> app's address in{' '}
+          <strong>Course file</strong> and <strong>Prepare CRC</strong> open your Course File app on this computer, with {course.code || course.name} filled in. If nothing
+          happens, open the Course File app once the normal way (version 1.1 or newer): it then registers itself, and the buttons work from then on. The browser may ask
+          whether to open Course File; tick <em>Always allow</em>. On a phone these buttons do nothing. To use a different app or website, set its address in{' '}
           <button className="link" onClick={() => go('settings')}>
             Settings
-          </button>{' '}
-          and this button will open it for this course. Meanwhile, <em>Export course data</em> saves everything about this course as a file the CRC app can import.
+          </button>
+          .
         </div>
       )}
 

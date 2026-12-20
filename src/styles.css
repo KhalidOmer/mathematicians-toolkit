@@ -120,6 +120,7 @@ input[type='range'] { accent-color: var(--navy); }
 .suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.85rem; }
 .actions { display: flex; justify-content: space-between; margin-top: 28px; }
 .btn { padding: 11px 22px; border-radius: 10px; border: 1px solid transparent; font-weight: 600; min-height: 44px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .btn.primary { background: var(--navy); color: #fff; }
 .btn.primary:hover { background: var(--navy-2); }
 .btn.primary:disabled { opacity: 0.4; cursor: not-allowed; }
