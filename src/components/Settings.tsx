@@ -4,7 +4,7 @@ import { DEFAULT_THEME, THEMES } from '../theme'
 import { saveProfile, useCourses, useList } from '../store'
 import { buildICS, cachedGoogleEvents, connectGoogle, disconnectGoogle, downloadICS, eventDate, fetchGoogleEvents, googleToken } from '../calendar'
 import { fmtWhen } from '../schedule'
-import { crcLink } from '../crc'
+import { crcLink, crcTemplate } from '../crc'
 import PageIcon from './PageIcon'
 
 interface InstallPrompt extends Event {
@@ -270,18 +270,22 @@ export default function Settings({ profile }: { profile: Profile }) {
       <div className="panel-card">
         <h3>🗂 CRC and course file app</h3>
         <p className="small">
-          The <em>Course file</em> button on each course page opens this address. You can use <code>{'{code}'}</code>, <code>{'{name}'}</code>, <code>{'{term}'}</code> and{' '}
-          <code>{'{id}'}</code> to open the right course, e.g. <code>{'https://my-crc-app.example/course/{code}'}</code> or <code>{'crc://open?course={code}'}</code>.
+          The <em>Course file</em> and <em>Prepare CRC</em> buttons on each course page open your <strong>Course File</strong> desktop app (version 1.1 or newer) at that
+          page, with the course filled in. Open the desktop app once the normal way and it registers itself; nothing to set here.
+        </p>
+        <p className="muted small">
+          To use a different app or website instead, put its address below. You can use <code>{'{code}'}</code>, <code>{'{name}'}</code>, <code>{'{term}'}</code>,{' '}
+          <code>{'{id}'}</code> and <code>{'{page}'}</code>, e.g. <code>{'https://my-crc-app.example/course/{code}'}</code>. Leave it empty for the desktop app.
         </p>
         <div className="add-row">
-          <input value={crc} onChange={(e) => setCrc(e.target.value)} placeholder="Address of your CRC app" aria-label="CRC app address" />
+          <input value={crc} onChange={(e) => setCrc(e.target.value)} placeholder="Empty = Course File desktop app" aria-label="CRC app address" />
           <button className="btn primary" onClick={() => setLinks({ crcUrl: crc.trim() })} disabled={crc.trim() === (links.crcUrl ?? '')}>
             Save
           </button>
         </div>
-        {links.crcUrl && courses[0] && (
+        {courses[0] && (
           <p className="muted small">
-            Example for {courses[0].name}: <code>{crcLink(links.crcUrl, courses[0])}</code>
+            Example for {courses[0].name}: <code>{crcLink(crcTemplate(links.crcUrl), courses[0])}</code>
           </p>
         )}
         <p className="muted small">Each course page can also download its course data (.json) for the CRC app to import.</p>
