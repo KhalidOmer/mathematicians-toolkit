@@ -1,6 +1,7 @@
 import type { AISettings, Paper, Profile, Scholar } from './types'
 import { askAI } from './ai'
 import { addDays, today } from './schedule'
+import { saveCache } from './storage'
 
 // New papers come from OpenAlex (free, no key; it indexes arXiv and the journals),
 // which browsers can call directly. arXiv's own API blocks browser calls, so arXiv
@@ -86,7 +87,7 @@ export async function interestFeed(profile: Profile, force = false): Promise<{ t
     const k = localStorage.key(i)
     if (k?.startsWith(`mt.feed.${profile.id}.`) && k !== key) localStorage.removeItem(k)
   }
-  localStorage.setItem(key, JSON.stringify(out))
+  saveCache(key, JSON.stringify(out))
   return out
 }
 

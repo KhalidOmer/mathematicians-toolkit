@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Course, Profile } from './types'
 import { askAI } from './ai'
 import { BANK, bankProblem, type Problem } from './problems'
+import { save } from './storage'
 import { courseStatus, progress, today } from './schedule'
 
 // Problem of the day: the built-in bank gives one instantly; with AI connected the
@@ -34,7 +35,7 @@ export function useProblemOfDay(profile: Profile): Problem {
 
 export function setProblemOfDay(profileId: string, p: Problem | null) {
   const k = key(profileId, today())
-  if (p) localStorage.setItem(k, JSON.stringify(p))
+  if (p) save(k, JSON.stringify(p))
   else localStorage.removeItem(k)
   emit()
 }

@@ -5,15 +5,19 @@
 //   NTFY_TOPIC        secret    your private ntfy topic name (long and random)
 //   DIGEST_INTERESTS  variable  research interests, separated by ";"
 //   DIGEST_LEVEL      variable  problem level: mine | students | mix (default mix)
+//   DIGEST_TIME       variable  when it should arrive, in that time zone (default 07:00)
 //   DIGEST_TZ         variable  time zone for "today" (default Asia/Dubai)
 //   APP_URL           variable  link opened when you tap the notification
 //   NTFY_SERVER       variable  optional, default https://ntfy.sh
+// GitHub starts scheduled runs hours late, so the daily run does not send right away: it hands
+// the message to ntfy with the next DIGEST_TIME, and ntfy delivers it then.
 // Run locally without sending: DRY_RUN=1 node --experimental-strip-types scripts/digest.ts
 
 import { bankProblem } from '../src/problems.ts'
 
 const env = process.env
 const TZ = env.DIGEST_TZ || 'Asia/Dubai'
+const TIME = /^\d{1,2}:\d{2}$/.test(env.DIGEST_TIME ?? '') ? env.DIGEST_TIME! : '07:00'
 const INTERESTS = (env.DIGEST_INTERESTS || 'graph theory; group theory; ring theory')
   .split(/[;\n]/)
   .map((s) => s.trim())
@@ -23,6 +27,25 @@ const LEVEL = (['mine', 'students', 'mix'].includes(env.DIGEST_LEVEL ?? '') ? en
 const UA = 'mathematicians-toolkit-digest/1.0 (GitHub Actions)'
 
 const dateIn = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d) // YYYY-MM-DD
+
+/** The next moment it is `time` ("HH:MM") in time zone `tz`, at least a minute from `now`. */
+export function nextDelivery(now: Date, time = TIME, tz = TZ): Date {
+  const [h, m] = time.split(':').map(Number)
+  const wall = (d: Date) => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(d).map((x) => [x.type, Number(x.value)]),
+    )
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)
+  }
+  const today = new Date(wall(now))
+  for (let i = 0; ; i++) {
+    const target = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, h, m)
+    let at = target
+    for (let k = 0; k < 2; k++) at += target - wall(new Date(at)) // twice, for days the clocks change
+    if (at - now.getTime() >= 60_000) return new Date(at)
+  }
+}
+
 const daysAgo = (iso: string) => (Date.now() - new Date(iso).getTime()) / 86400000
 
 const decode = (s: string) =>
@@ -144,7 +167,7 @@ export async function buildDigest(now = new Date()) {
     lines.push(`📄 New on arXiv in your interests (${papers.length})`)
     for (const p of papers) lines.push(`• ${p.title} (${p.authors.slice(0, 2).join(', ')}${p.authors.length > 2 ? ' et al.' : ''}) ${p.url}`)
     lines.push('')
-  } else lines.push('📄 No new arXiv papers in your interests since yesterday.', '')
+  } else lines.push('📄 No new arXiv papers in your interests in the last few days.', '')
   const stories = [...quanta, ...hn]
   if (stories.length) {
     lines.push('📰 Math news')
@@ -161,19 +184,25 @@ export async function buildDigest(now = new Date()) {
 }
 
 async function main() {
-  const { title, body, errors } = await buildDigest()
+  if (!env.NTFY_TOPIC && !env.DRY_RUN) {
+    console.log('::warning::The morning digest is not set up yet: add the NTFY_TOPIC secret (steps in the app, Settings).')
+    return
+  }
+  // The daily run is for the next morning; "Run workflow" by hand sends straight away.
+  const at = env.GITHUB_EVENT_NAME === 'schedule' ? nextDelivery(new Date()) : null
+  const { title, body, errors } = await buildDigest(at ?? new Date())
   if (errors.length) console.warn('Some sources failed:\n' + errors.join('\n'))
   if (env.DRY_RUN) {
     console.log(title + '\n\n' + body)
     return
   }
-  if (!env.NTFY_TOPIC) throw new Error('Set the NTFY_TOPIC secret (see the top of scripts/digest.ts).')
   const server = (env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/$/, '')
   const headers: Record<string, string> = { Title: title, Tags: 'triangular_ruler', Priority: '3' }
+  if (at) headers.At = String(Math.floor(at.getTime() / 1000))
   if (env.APP_URL) headers.Click = env.APP_URL
-  const res = await fetch(`${server}/${encodeURIComponent(env.NTFY_TOPIC)}`, { method: 'POST', headers, body })
+  const res = await fetch(`${server}/${encodeURIComponent(env.NTFY_TOPIC!)}`, { method: 'POST', headers, body })
   if (!res.ok) throw new Error(`ntfy answered ${res.status}: ${await res.text()}`)
-  console.log('Digest sent.')
+  console.log(at ? `Digest handed to ntfy for ${at.toISOString()}.` : 'Digest sent.')
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

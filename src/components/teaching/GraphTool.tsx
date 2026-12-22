@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { save as store } from '../../storage'
 import { compile } from 'mathjs'
 import { go } from '../../useHashRoute'
 
@@ -40,7 +41,7 @@ export default function GraphTool() {
 
   const save = (next: Fn[]) => {
     setFns(next)
-    localStorage.setItem('mt.graph.fns', JSON.stringify(next))
+    store('mt.graph.fns', JSON.stringify(next))
   }
 
   const plots = useMemo(() => {

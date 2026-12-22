@@ -4,6 +4,7 @@ import { aiEnabled, askAI } from './ai'
 import { getList, newId, upsert } from './store'
 import { addDays, today } from './schedule'
 import { readablePapers } from './research'
+import { save } from './storage'
 
 // Today's reading: each morning (from the profile's digest time) three suggestions;
 // the user picks one, reads with a timer, leaves an "I stopped here" bookmark and notes.
@@ -81,7 +82,7 @@ export function useDay(profile: Profile): Day | null {
 
 function saveDay(profile: Profile, d: Day) {
   const date = readingDay(profile)
-  localStorage.setItem(dayKey(profile.id, date), JSON.stringify(d))
+  save(dayKey(profile.id, date), JSON.stringify(d))
   // keep two weeks of days
   for (let i = localStorage.length - 1; i >= 0; i--) {
     const k = localStorage.key(i)
@@ -236,7 +237,7 @@ export function addMinutes(profile: Profile, itemId: string, minutes: number) {
 
 export function startTimer(profile: Profile, itemId: string) {
   stopTimer(profile)
-  localStorage.setItem(timerKey(profile.id), JSON.stringify({ itemId, start: Date.now() }))
+  save(timerKey(profile.id), JSON.stringify({ itemId, start: Date.now() }))
   emit()
 }
 

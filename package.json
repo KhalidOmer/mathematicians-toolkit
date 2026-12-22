@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "katex": "^0.19.1",
     "mathjs": "^15.3.0",
     "pdfjs-dist": "^6.5.438",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { save } from '../../storage'
 import type { Paper, Profile, Scholar } from '../../types'
 import { removeItem, upsert, useList } from '../../store'
 import { authorPapers, bibFile, download, findScholars, followedFeed, friendly, recentCitations, refreshScholar, type Citation } from '../../research'
@@ -166,7 +167,7 @@ export function MyPapers({ profile }: { profile: Profile }) {
   const fresh = (cites ?? []).filter((c) => !seen.includes(c.paper.id))
   const markSeen = () => {
     const all = (cites ?? []).map((c) => c.paper.id)
-    localStorage.setItem(seenKey(profile.id), JSON.stringify(all))
+    save(seenKey(profile.id), JSON.stringify(all))
     setSeen(all)
   }
 

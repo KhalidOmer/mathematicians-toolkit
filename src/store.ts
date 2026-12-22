@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Course, Deadline, Idea, Profile, ReadingItem, ReadingLog, ReadingNote, SavedPaper, Scholar, Submission } from './types'
+import { save } from './storage'
 
 // Storage layer. Today it keeps everything in the browser (localStorage) so the
 // app runs locally with no server. All reads/writes go through this file, so it
@@ -24,12 +25,13 @@ interface State {
 const empty: State = { profiles: [], activeProfileId: null, courses: [], papers: [], ideas: [], deadlines: [], scholars: [], submissions: [], readingItems: [], readingNotes: [], readingLog: [] }
 
 function load(): State {
+  const raw = localStorage.getItem(KEY)
   try {
-    const raw = localStorage.getItem(KEY)
     if (!raw) return empty
     const parsed = JSON.parse(raw) as State
     return { ...empty, ...parsed, profiles: parsed.profiles ?? [], courses: parsed.courses ?? [], papers: parsed.papers ?? [], ideas: parsed.ideas ?? [], deadlines: parsed.deadlines ?? [], scholars: parsed.scholars ?? [], submissions: parsed.submissions ?? [], readingItems: parsed.readingItems ?? [], readingNotes: parsed.readingNotes ?? [], readingLog: parsed.readingLog ?? [] }
   } catch {
+    if (raw) save(KEY + '.unreadable', raw) // never let the next save overwrite data we could not read
     return empty
   }
 }
@@ -39,9 +41,12 @@ const listeners = new Set<() => void>()
 
 function commit(next: State) {
   state = next
-  localStorage.setItem(KEY, JSON.stringify(state))
+  save(KEY, JSON.stringify(state)) // when storage is full the app warns and keeps the change in memory
   listeners.forEach((l) => l())
 }
+
+/** The data as it is now, for a backup; includes a change that could not be saved. */
+export const currentData = (): [string, string] => [KEY, JSON.stringify(state)]
 
 // Keep several open tabs in sync.
 window.addEventListener('storage', (e) => {
