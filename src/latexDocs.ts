@@ -1,4 +1,5 @@
 import { newId } from './store'
+import { save } from './storage'
 
 // Saved LaTeX documents (kept on this device), templates, an approximate
 // in-app preview, and hand-off to Overleaf for a full compile.
@@ -21,7 +22,7 @@ export function loadDocs(): TexDoc[] {
 }
 
 export function saveDocs(docs: TexDoc[]) {
-  localStorage.setItem(KEY, JSON.stringify(docs))
+  save(KEY, JSON.stringify(docs))
 }
 
 export function newDoc(name: string, src: string): TexDoc {

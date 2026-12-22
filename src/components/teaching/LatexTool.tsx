@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { save } from '../../storage'
 import { MathBlock, MathText } from '../Math'
 import { go } from '../../useHashRoute'
 import { TEMPLATES, downloadTex, loadDocs, newDoc, openInOverleaf, previewBlocks, saveDocs, type TexDoc } from '../../latexDocs'
@@ -27,7 +28,7 @@ function QuickMath() {
   const [copied, setCopied] = useState(false)
   const update = (v: string) => {
     setSrc(v)
-    localStorage.setItem('mt.latex.scratch', v)
+    save('mt.latex.scratch', v)
   }
   const insert = (snip: string) => update(src + (src.endsWith('\n') || !src ? '' : '\n') + `$$${snip}$$\n`)
   const copy = async () => {
@@ -175,7 +176,7 @@ export default function LatexTool() {
   const [mode, setMode] = useState<Mode>(() => (localStorage.getItem('mt.latex.mode') as Mode) || 'doc')
   const pick = (m: Mode) => {
     setMode(m)
-    localStorage.setItem('mt.latex.mode', m)
+    save('mt.latex.mode', m)
   }
   return (
     <section>

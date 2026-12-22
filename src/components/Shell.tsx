@@ -10,6 +10,7 @@ import Reading from './reading/Reading'
 import News from './news/News'
 import Settings from './Settings'
 import PageIcon from './PageIcon'
+import StorageWarning from './StorageWarning'
 
 interface Props {
   profile: Profile
@@ -37,6 +38,7 @@ export default function Shell({ profile, onEditProfile, onNewProfile }: Props) {
         ))}
       </nav>
       <main className="main">
+        <StorageWarning />
         {route === 'teaching' ? (
           <Teaching profile={profile} courseId={sub} />
         ) : route === 'research' ? (

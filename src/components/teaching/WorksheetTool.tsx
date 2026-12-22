@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { save } from '../../storage'
 import type { Profile } from '../../types'
 import { useCourses } from '../../store'
 import { aiEnabled, askAI, providerInfo } from '../../ai'
@@ -59,7 +60,7 @@ export default function WorksheetTool({ profile }: { profile: Profile }) {
   const toWriter = () => {
     const d = newDoc(title, tex())
     saveDocs([d, ...loadDocs()])
-    localStorage.setItem('mt.latex.mode', 'doc')
+    save('mt.latex.mode', 'doc')
     go('teaching', 'latex')
   }
 

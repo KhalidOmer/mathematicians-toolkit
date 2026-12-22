@@ -1,10 +1,11 @@
 name: Morning digest
 
 # Pushes the daily digest to your phone through ntfy.
-# 02:55 UTC = 06:55 in Dubai (GitHub may start scheduled runs a few minutes late).
+# GitHub starts scheduled runs late, often by 6 to 20 hours. So this runs once a day just after
+# 7:00 in Dubai (03:15 UTC) and asks ntfy to deliver the message at the next 7:00.
 on:
   schedule:
-    - cron: '55 2 * * *'
+    - cron: '15 3 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -26,5 +27,6 @@ jobs:
           DIGEST_INTERESTS: ${{ vars.DIGEST_INTERESTS }}
           DIGEST_LEVEL: ${{ vars.DIGEST_LEVEL }}
           DIGEST_TZ: ${{ vars.DIGEST_TZ }}
+          DIGEST_TIME: ${{ vars.DIGEST_TIME }}
           APP_URL: ${{ vars.APP_URL }}
           NTFY_SERVER: ${{ vars.NTFY_SERVER }}

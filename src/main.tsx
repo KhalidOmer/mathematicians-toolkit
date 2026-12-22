@@ -9,6 +9,9 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
+// Ask the browser not to clear this site's data when the device runs low on space.
+navigator.storage?.persist?.().catch(() => {})
+
 // Installable app + offline shell (production builds only)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))

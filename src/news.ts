@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Profile } from './types'
 import { addDays, today } from './schedule'
+import { save, saveCache } from './storage'
 
 // Math news from sources a browser can read directly (no server):
 // - Quanta Magazine's RSS feed, read through rss2json.com (adds the CORS headers RSS lacks)
@@ -158,7 +159,7 @@ export async function dailyNews(profile: Profile, force = false): Promise<DailyN
   const items = [...quantaItems, ...hnItems].slice(0, 10).sort((a, b) => b.date.localeCompare(a.date))
   const out = { date, items, errors }
   if (items.length) {
-    localStorage.setItem(key(profile.id, date), JSON.stringify(out))
+    saveCache(key(profile.id, date), JSON.stringify(out))
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i)
       if (k?.startsWith(`mt.news.${profile.id}.`) && k !== key(profile.id, date)) localStorage.removeItem(k)
@@ -217,7 +218,7 @@ export async function onThisDay(d = new Date()): Promise<DayFact[]> {
     const k = localStorage.key(i)
     if (k?.startsWith('mt.otd.') && k !== cacheKey) localStorage.removeItem(k)
   }
-  localStorage.setItem(cacheKey, JSON.stringify(out))
+  saveCache(cacheKey, JSON.stringify(out))
   return out
 }
 
@@ -237,7 +238,7 @@ export function useReadIds(profileId: string): string[] {
 export function setRead(profileId: string, id: string, read = true) {
   const ids: string[] = JSON.parse(localStorage.getItem(readKey(profileId)) ?? '[]')
   const next = read ? [...new Set([...ids, id])].slice(-500) : ids.filter((x) => x !== id)
-  localStorage.setItem(readKey(profileId), JSON.stringify(next))
+  save(readKey(profileId), JSON.stringify(next))
   listeners.forEach((l) => l())
 }
 

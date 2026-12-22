@@ -82,15 +82,15 @@ export default function SyllabusImport({ course, profile, onApply, onClose }: Pr
 
         {stage.kind === 'pick' && (
           <>
-            <p className="hint">Upload the syllabus (PDF or text) or paste it. The app finds the topics, exam dates and homework, and you check them before anything is added.</p>
+            <p className="hint">Upload the syllabus (PDF, Word or text) or paste it. The app finds the topics, exam dates and homework, and you check them before anything is added.</p>
             {existing && (
               <button className="btn ghost wide" onClick={() => run('existing')}>
                 Read the saved syllabus ({existing.fileName})
               </button>
             )}
             <label className="drop">
-              <input type="file" accept=".pdf,.txt,.md,text/plain,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <span>{file ? file.name : 'Choose a PDF or text file'}</span>
+              <input type="file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <span>{file ? file.name : 'Choose a PDF, Word or text file'}</span>
             </label>
             {file && (
               <label className="check">
@@ -107,7 +107,7 @@ export default function SyllabusImport({ course, profile, onApply, onClose }: Pr
                   <input type="checkbox" checked={useAI} onChange={(e) => setUseAI(e.target.checked)} /> Use {providerInfo(profile.ai!.provider)?.name} to read it (best results)
                 </label>
               ) : (
-                <small className="muted">No AI connected, so the simple reader will look for lines like "Week 3: …". Connect an AI in Edit profile for better results.</small>
+                <small className="muted">No AI connected, so the simple reader will look for a week-by-week table (Word files) or lines like "Week 3: …". Connect an AI in Edit profile for better results.</small>
               )}
             </div>
             <div className="actions">

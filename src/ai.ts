@@ -41,7 +41,7 @@ export const PROVIDERS: ProviderInfo[] = [
     id: 'openai',
     name: 'ChatGPT (OpenAI)',
     free: false,
-    defaultModel: 'gpt-5-mini',
+    defaultModel: 'gpt-6.1-terra',
     keyUrl: 'https://platform.openai.com/api-keys',
     steps: [
       'Open the OpenAI platform (link below) and sign in.',
@@ -58,6 +58,11 @@ export const NO_AI: AISettings = { provider: 'none', apiKey: '', model: '' }
 export function aiEnabled(ai?: AISettings): ai is AISettings {
   return !!ai && ai.provider !== 'none' && ai.apiKey.trim() !== ''
 }
+
+/** Room for a full syllabus, including any thinking the model does before it answers. */
+const MAX_OUTPUT = 32_000
+
+const cutOff = () => new Error('The AI answer was too long and got cut off. Try again with a shorter text, for example only the weekly schedule.')
 
 async function fail(res: Response): Promise<never> {
   let msg = `${res.status} ${res.statusText}`
@@ -90,6 +95,7 @@ export async function askAI(ai: AISettings, prompt: string, system?: string): Pr
     })
     if (!res.ok) return fail(res)
     const j = await res.json()
+    if (j.candidates?.[0]?.finishReason === 'MAX_TOKENS') throw cutOff()
     return (j.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('')
   }
 
@@ -102,10 +108,11 @@ export async function askAI(ai: AISettings, prompt: string, system?: string): Pr
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true',
       },
-      body: JSON.stringify({ model, max_tokens: 2048, ...(system ? { system } : {}), messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: MAX_OUTPUT, ...(system ? { system } : {}), messages: [{ role: 'user', content: prompt }] }),
     })
     if (!res.ok) return fail(res)
     const j = await res.json()
+    if (j.stop_reason === 'max_tokens') throw cutOff()
     return (j.content ?? []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('')
   }
 
@@ -120,6 +127,7 @@ export async function askAI(ai: AISettings, prompt: string, system?: string): Pr
   })
   if (!res.ok) return fail(res)
   const j = await res.json()
+  if (j.choices?.[0]?.finish_reason === 'length') throw cutOff()
   return j.choices?.[0]?.message?.content ?? ''
 }
 

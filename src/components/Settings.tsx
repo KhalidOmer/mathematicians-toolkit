@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Links, Profile } from '../types'
 import { DEFAULT_THEME, THEMES } from '../theme'
-import { saveProfile, useCourses, useList } from '../store'
+import { currentData, saveProfile, useCourses, useList } from '../store'
 import { buildICS, cachedGoogleEvents, connectGoogle, disconnectGoogle, downloadICS, eventDate, fetchGoogleEvents, googleToken } from '../calendar'
 import { fmtWhen } from '../schedule'
 import { crcLink, crcTemplate } from '../crc'
@@ -55,6 +55,8 @@ export default function Settings({ profile }: { profile: Profile }) {
   const [clientId, setClientId] = useState(links.googleClientId ?? '')
   const [crc, setCrc] = useState(links.crcUrl ?? '')
   const topic = links.ntfyTopic ?? ''
+  const [topicText, setTopicText] = useState(topic)
+  const setTopic = (t: string) => (setTopicText(t), setLinks({ ntfyTopic: t }))
   const appUrl = location.href.split('#')[0]
 
   useEffect(() => {
@@ -62,10 +64,6 @@ export default function Settings({ profile }: { profile: Profile }) {
     window.addEventListener('beforeinstallprompt', on)
     return () => window.removeEventListener('beforeinstallprompt', on)
   }, [])
-  useEffect(() => {
-    if (!links.ntfyTopic) setLinks({ ntfyTopic: randomTopic() })
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
   const test = async () => {
     setTestMsg('Sending…')
     try {
@@ -163,7 +161,13 @@ export default function Settings({ profile }: { profile: Profile }) {
           </li>
           <li>
             In ntfy, tap <em>+</em> and subscribe to your private topic:
-            {topic && <CopyField label="Topic" value={topic} />}
+            {topic ? (
+              <CopyField label="Topic" value={topic} />
+            ) : (
+              <button className="btn primary sm" onClick={() => setTopic(randomTopic())}>
+                Create my topic
+              </button>
+            )}
             <button className="btn ghost sm" onClick={test} disabled={!topic}>
               Send a test notification
             </button>{' '}
@@ -171,19 +175,28 @@ export default function Settings({ profile }: { profile: Profile }) {
           </li>
           <li>
             In your GitHub repository, open <em>Settings → Secrets and variables → Actions</em>, and add:
-            <CopyField label="Secret NTFY_TOPIC" value={topic} />
+            {topic && <CopyField label="Secret NTFY_TOPIC" value={topic} />}
             <CopyField label="Variable DIGEST_INTERESTS" value={profile.researchInterests.join('; ') || profile.field} />
             <CopyField label="Variable APP_URL" value={appUrl} />
             <CopyField label="Variable DIGEST_TZ" value={profile.timezone || 'Asia/Dubai'} />
           </li>
           <li>
-            That's it. The "Morning digest" workflow runs daily just before 7:00. To try it now, open the repository's <em>Actions</em> tab, pick <em>Morning digest</em>, then <em>Run workflow</em>.
+            That's it. The "Morning digest" workflow prepares the message during the day and ntfy delivers it at the next 7:00, so the first one arrives tomorrow or the day after. To try it now, open the repository's <em>Actions</em> tab, pick <em>Morning digest</em>, then <em>Run workflow</em>.
           </li>
         </ol>
         <p className="muted small">Keep the topic name private: anyone who knows it can read the notifications. Use "New topic" if you ever share it by mistake.</p>
-        <button className="link small" onClick={() => setLinks({ ntfyTopic: randomTopic() })}>
-          New topic
-        </button>
+        <p className="small">Use the same topic on your laptop and your phone. If you already made one on another device, paste it here:</p>
+        <div className="add-row">
+          <input value={topicText} onChange={(e) => setTopicText(e.target.value)} placeholder="mt-…" aria-label="ntfy topic from another device" autoComplete="off" />
+          <button className="btn ghost" onClick={() => setTopic(topicText.trim())} disabled={!/^[\w-]{1,64}$/.test(topicText.trim()) || topicText.trim() === topic}>
+            Use this topic
+          </button>
+        </div>
+        {topic && (
+          <button className="link small" onClick={() => setTopic(randomTopic())}>
+            New topic
+          </button>
+        )}
       </div>
 
       <div className="panel-card">
@@ -304,6 +317,8 @@ function Backup() {
       const k = localStorage.key(i)!
       if (k.startsWith('mt.')) data[k] = localStorage.getItem(k)!
     }
+    const [key, current] = currentData()
+    data[key] = current
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'mathematicians-toolkit', version: 1, at: new Date().toISOString(), data })], { type: 'application/json' }))
     a.download = `math-toolkit-backup-${new Date().toISOString().slice(0, 10)}.json`

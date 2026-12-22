@@ -1,5 +1,6 @@
 import type { Course, Deadline } from './types'
 import { addDays, DAYS } from './schedule'
+import { saveCache } from './storage'
 
 // Calendar export (.ics), "Add to Google Calendar" links, and the optional live
 // Google Calendar connection (read-only: upcoming events for the top bar).
@@ -203,7 +204,7 @@ export async function fetchGoogleEvents(): Promise<GEvent[]> {
   const events = j.items
     .filter((e) => e.status !== 'cancelled')
     .map((e) => ({ id: e.id, title: e.summary || '(no title)', start: e.start.dateTime ?? e.start.date ?? '', allDay: !e.start.dateTime, link: e.htmlLink, location: e.location ?? '' }))
-  localStorage.setItem(EVENTS, JSON.stringify({ at: Date.now(), events }))
+  saveCache(EVENTS, JSON.stringify({ at: Date.now(), events }))
   return events
 }
 
